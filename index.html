@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AR Star Stretch - เกม AR เก็บดาวคลายเส้น</title>
+<style>
+  :root {
+    --bg-top: #e0f7fa;
+    --bg-bot: #fce4ec;
+    --accent: #0284c7;
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --text-main: #1e293b;
+  }
+  body.turquoise-theme {
+    --bg-top: #ccfbf1;
+    --bg-bot: #e0f2fe;
+    --accent: #0d9488;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    color: var(--text-main);
+    margin: 0;
+    padding: 16px 12px 36px;
+    min-height: 100vh;
+    text-align: center;
+  }
+  h1 {
+    margin: 4px 0 12px;
+    font-size: 25px;
+    color: var(--accent);
+    text-shadow: 0 2px 0 #ffffff;
+  }
+  .wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border: 3px solid #bae6fd;
+    border-radius: 26px;
+    padding: 18px;
+    box-shadow: 0 14px 32px rgba(2, 132, 199, 0.14);
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .top-bar input {
+    width: 145px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 13px;
+    text-align: center;
+  }
+  .mini-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .mini-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .alert-2hr {
+    display: none;
+    background: linear-gradient(135deg, #fff1f2, #fef3c7);
+    border: 2.5px solid #f43f5e;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .alert-2hr.show { display: block; }
+  .alert-2hr-title { font-size: 18px; font-weight: 800; color: #be123c; margin-bottom: 4px; }
+  .alert-2hr-desc { font-size: 14px; color: #475569; margin-bottom: 10px; }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hud-box {
+    background: #f0f9ff;
+    border-radius: 14px;
+    padding: 10px 6px;
+    font-weight: 800;
+    color: #0369a1;
+    font-size: 16px;
+  }
+  .mission {
+    background: #fffbeb;
+    border: 2px dashed #fbbf24;
+    border-radius: 14px;
+    padding: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #b45309;
+    margin-bottom: 8px;
+  }
+  .warn {
+    min-height: 22px;
+    color: #e11d48;
+    font-weight: 800;
+    font-size: 14.5px;
+    margin-bottom: 6px;
+  }
+  .ar-stage {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    height: 360px;
+    margin: 0 auto;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 3px solid #7dd3fc;
+    background: #0f172a;
+  }
+  video#cam {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: none;
+  }
+  video#cam.active { display: block; }
+  canvas#arCanvas {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .bar-bg {
+    width: 100%;
+    height: 22px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 12px 0 8px;
+    border: 2px solid #cbd5e1;
+  }
+  .bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #22c55e);
+    transition: width 0.1s;
+  }
+  .sensor-line {
+    font-size: 13.5px;
+    color: #475569;
+    margin-bottom: 10px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .main-btn {
+    background: linear-gradient(180deg, #38bdf8, var(--accent));
+    color: #fff;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 99px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(2, 132, 199, 0.25);
+  }
+  .main-btn:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+  .main-btn.pink {
+    background: linear-gradient(180deg, #f472b6, #db2777);
+    box-shadow: 0 5px 14px rgba(219, 39, 119, 0.25);
+  }
+  .result {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 18px;
+    text-align: left;
+  }
+  .result.win { display: block; background: #ecfdf5; border: 2px solid #34d399; }
+  .result.fail { display: block; background: #fff1f2; border: 2px solid #fb7185; }
+  .result-title { font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 6px; }
+  .result.win .result-title { color: #059669; }
+  .result.fail .result-title { color: #e11d48; }
+  ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.65; font-size: 14.5px; }
+</style>
+</head>
+<body>
+  <h1>✨ AR Star Stretch เก็บดาวคลายเส้น 1 นาที</h1>
+  <div class="wrap">
+    <div class="top-bar">
+      <span>ESP32 IP:</span>
+      <input id="espIp" type="text" value="10.37.52.130" placeholder="เช่น 10.37.52.130">
+      <button id="btnCam" class="mini-btn" onclick="toggleCamera()">📷 เปิดกล้อง AR</button>
+      <button id="btnTheme" class="mini-btn" onclick="toggleTheme()">🎨 ธีมเทอร์ควอยซ์</button>
+    </div>
+
+    <div id="alert2Hr" class="alert-2hr">
+      <div class="alert-2hr-title">⏰ นั่งต่อเนื่องเกิน 2 ชั่วโมงแล้ว!</div>
+      <div id="sitDesc" class="alert-2hr-desc">ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีเพื่อคลายกล้ามเนื้อกันน้า</div>
+      <button class="main-btn pink" onclick="startGame()">เริ่มเกมยืดเส้นทันที</button>
+      <button class="mini-btn" onclick="dismiss2Hr()">รับทราบ / รีเซ็ต 2 ชม.</button>
+    </div>
+
+    <div class="hud">
+      <div class="hud-box">⏰ <span id="time">60</span>s</div>
+      <div class="hud-box">⭐ <span id="stars">0</span>/5</div>
+      <div class="hud-box">🏆 <span id="score">0</span></div>
+    </div>
+
+    <div id="mission" class="mission">กด "เริ่มเล่นเกม AR" เพื่อเริ่มภารกิจ 5 ดวง</div>
+    <div id="warn" class="warn"></div>
+
+    <div class="ar-stage">
+      <video id="cam" autoplay playsinline muted></video>
+      <canvas id="arCanvas" width="520" height="360"></canvas>
+    </div>
+
+    <div class="bar-bg"><div id="holdBar" class="bar-fill"></div></div>
+    <div id="sensorLine" class="sensor-line">Pitch: 0.0° | Roll: 0.0° | นั่งสะสม: 0 นาที | สถานะเซนเซอร์: รอเชื่อมต่อ</div>
+
+    <div class="controls">
+      <button id="btnStart" class="main-btn" onclick="startGame()">🚀 เริ่มเล่นเกม AR</button>
+      <button class="main-btn pink" onclick="exitGame()">ออกจากโหมดเกม</button>
+    </div>
+
+    <div id="resultBox" class="result">
+      <div id="resultTitle" class="result-title"></div>
+      <div id="saveText" style="text-align:center; font-weight:700; font-size:14px; margin-bottom:8px;"></div>
+      <div style="font-weight:800; font-size:15px;">💡 ประโยชน์ที่ได้รับจากการทำภารกิจ:</div>
+      <ul>
+        <li><b>ลดอาการไหล่งุ้มและตึงหน้าอก:</b> การเอนหลังเปิดอกช่วยยืดกล้ามเนื้อที่หดเกร็งจากการนั่งพิมพ์/ดูจอนาน</li>
+        <li><b>เพิ่มความยืดหยุ่นลำตัวด้านข้าง:</b> การเอียงซ้าย-ขวาช่วยคลายกล้ามเนื้อสีข้างและแนวกระดูกสันหลัง</li>
+        <li><b>ผ่อนคลายหลังส่วนบนและบ่า:</b> การก้มเบา ๆ ในช่วงปลอดภัยช่วยลดความล้าสะสม</li>
+        <li><b>รีเซ็ตท่านั่งและกระตุ้นการไหลเวียน:</b> ช่วยให้ร่างกายตื่นตัวและกลับสู่สมดุลท่าทางที่ดีขึ้น</li>
+      </ul>
+    </div>
+  </div>
+
+<script>
+const steps = [
+  { name: "ด่าน 1: เอนหลังแตะดาวบนหัว (15°–25°)", axis: "extend",  min: 15, max: 25, hold: 3.0, sx: 260, sy: 62 },
+  { name: "ด่าน 2A: เอียงตัวแตะดาวด้านซ้าย (20°–30°)", axis: "left",    min: 20, max: 30, hold: 3.0, sx: 85,  sy: 175 },
+  { name: "ด่าน 2B: เอียงตัวแตะดาวด้านขวา (20°–30°)", axis: "right",   min: 20, max: 30, hold: 3.0, sx: 435, sy: 175 },
+  { name: "ด่าน 3: ก้มเบา ๆ แตะดาวด้านล่าง (15°–20°)", axis: "flex",    min: 15, max: 20, hold: 2.0, sx: 260, sy: 292 },
+  { name: "ด่าน 4: ยืนตัวตรงกลางรับดาวสุดท้าย (0° ± 5°)", axis: "neutral", min: 0,  max: 5,  hold: 2.0, sx: 260, sy: 185 }
+];
+
+let camStream = null, camOn = false;
+let playing = false, stepIdx = 0, timeLeft = 60, holdSec = 0, score = 0, lastTs = 0;
+let dPitch = 0, dRoll = 0, signP = -1, signR = -1, sitMin = 0;
+let gamePoll = null, clockPoll = null, idlePoll = null;
+let particles = [];
+
+const videoEl = document.getElementById("cam");
+const canvas = document.getElementById("arCanvas");
+const ctx = canvas.getContext("2d");
+
+function getBaseUrl() {
+  const raw = document.getElementById("espIp").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  return `http://${raw}`;
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("turquoise-theme");
+  document.getElementById("btnTheme").classList.toggle("active");
+}
+
+async function toggleCamera() {
+  const btn = document.getElementById("btnCam");
+  if (!camOn) {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      videoEl.srcObject = camStream;
+      videoEl.classList.add("active");
+      camOn = true;
+      btn.classList.add("active");
+      btn.innerText = "📷 ปิดกล้อง AR";
+    } catch (err) {
+      alert("ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบสิทธิ์กล้องของ Safari ใน Settings ของ iPad ค่ะ");
+    }
+  } else {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    videoEl.srcObject = null;
+    videoEl.classList.remove("active");
+    camOn = false;
+    btn.classList.remove("active");
+    btn.innerText = "📷 เปิดกล้อง AR";
+  }
+}
+
+function spawnBurst(x, y) {
+  for (let i = 0; i < 24; i++) {
+    const a = (Math.PI * 2 * i) / 24;
+    const sp = 1.8 + Math.random() * 2.8;
+    particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, life: 1.0 });
+  }
+}
+
+function dismiss2Hr() {
+  document.getElementById("alert2Hr").classList.remove("show");
+  fetch(`${getBaseUrl()}/api/game/reset2hr`).catch(() => {});
+}
+
+function startGame() {
+  document.getElementById("alert2Hr").classList.remove("show");
+  document.getElementById("resultBox").className = "result";
+  playing = true; stepIdx = 0; timeLeft = 60; holdSec = 0; score = 0; lastTs = performance.now();
+  particles = [];
+  document.getElementById("btnStart").disabled = true;
+  document.getElementById("time").innerText = "60";
+  document.getElementById("stars").innerText = "0";
+  document.getElementById("score").innerText = "0";
+  document.getElementById("warn").innerText = "";
+
+  fetch(`${getBaseUrl()}/api/game/mode?active=1`).catch(() => {});
+  clearInterval(gamePoll); clearInterval(clockPoll);
+  gamePoll = setInterval(() => pollESP(true), 150);
+  clockPoll = setInterval(() => {
+    if (!playing) return;
+    timeLeft--;
+    document.getElementById("time").innerText = timeLeft;
+    if (timeLeft <= 0) finishGame(false);
+  }, 1000);
+}
+
+function exitGame() {
+  playing = false;
+  clearInterval(gamePoll); clearInterval(clockPoll);
+  document.getElementById("btnStart").disabled = false;
+  document.getElementById("mission").innerText = "ออกจากโหมดเกมแล้ว (กลับสู่โหมดตรวจจับปกติ)";
+  fetch(`${getBaseUrl()}/api/game/mode?active=0`).catch(() => {});
+}
+
+async function pollESP(isGameLoop) {
+  try {
+    const res = await fetch(`${getBaseUrl()}/api/game/state`, { cache: "no-store" });
+    const j = await res.json();
+    dPitch = j.dp; dRoll = j.dr; signP = j.sp; signR = j.sr;
+    sitMin = j.sitMin || 0;
+
+    const banner = document.getElementById("alert2Hr");
+    if (j.sit2h === 1 && !playing) {
+      document.getElementById("sitDesc").innerText = `นั่งต่อเนื่องครบ ${sitMin} นาทีแล้ว! ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีกันน้า`;
+      banner.classList.add("show");
+    } else if (j.sit2h === 0) {
+      banner.classList.remove("show");
+    }
+
+    document.getElementById("sensorLine").innerText =
+      `Pitch: ${dPitch.toFixed(1)}° | Roll: ${dRoll.toFixed(1)}° | นั่งสะสม: ${sitMin} นาที | เชื่อมต่อ ESP32 แล้ว`;
+
+    if (isGameLoop && playing) stepGame();
+    else renderAR(0, 0, 0, 0, false);
+  } catch (e) {
+    document.getElementById("sensorLine").innerText =
+      `Pitch: ${dPitch.toFixed(1)}° | Roll: ${dRoll.toFixed(1)}° | รอการเชื่อมต่อ ESP32 (${getBaseUrl()})`;
+    if (!playing) renderAR(0, 0, 0, 0, false);
+  }
+}
+
+function stepGame() {
+  const now = performance.now();
+  const dt = Math.min(0.3, (now - lastTs) / 1000.0);
+  lastTs = now;
+
+  const st = steps[stepIdx];
+  document.getElementById("mission").innerText = st.name;
+
+  const extendVal = dPitch * signP;
+  const flexVal   = -extendVal;
+  const leftVal   = dRoll * signR;
+  const rightVal  = -leftVal;
+
+  let inZone = false, warnText = "";
+  if (st.axis === "extend") inZone = (extendVal >= st.min && extendVal <= st.max);
+  else if (st.axis === "left") inZone = (leftVal >= st.min && leftVal <= st.max);
+  else if (st.axis === "right") inZone = (rightVal >= st.min && rightVal <= st.max);
+  else if (st.axis === "flex") {
+    if (flexVal > 25) warnText = "⚠️ ก้มลึกเกิน 25° กรุณาผ่อนหลังขึ้นเล็กน้อย";
+    else inZone = (flexVal >= st.min && flexVal <= st.max);
+  } else if (st.axis === "neutral") {
+    inZone = (Math.abs(dPitch) <= st.max && Math.abs(dRoll) <= st.max);
+  }
+
+  document.getElementById("warn").innerText = warnText;
+
+  if (inZone) {
+    holdSec += dt;
+    if (holdSec >= st.hold) {
+      spawnBurst(st.sx, st.sy);
+      stepIdx++;
+      holdSec = 0;
+      score += 20;
+      document.getElementById("stars").innerText = stepIdx;
+      document.getElementById("score").innerText = score;
+      fetch(`${getBaseUrl()}/api/game/beep`).catch(() => {});
+      if (stepIdx >= steps.length) {
+        score += timeLeft;
+        document.getElementById("score").innerText = score;
+        finishGame(true);
+        return;
+      }
+    }
+  } else {
+    holdSec = Math.max(0, holdSec - dt * 0.5);
+  }
+
+  document.getElementById("holdBar").style.width = Math.min(100, (holdSec / st.hold) * 100) + "%";
+  renderAR(leftVal, rightVal, extendVal, flexVal, inZone);
+}
+
+function renderAR(l, r, ext, flx, inZone) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!camOn) {
+    const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    g.addColorStop(0, "#1e293b");
+    g.addColorStop(1, "#0f172a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.setLineDash([6, 6]);
+    ctx.strokeRect(110, 75, 300, 220);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(226, 232, 240, 0.75)";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("กรอบตำแหน่งผู้เล่น (กด 'เปิดกล้อง AR' เพื่อเห็นภาพจริง)", 102, 318);
+  }
+
+  const st = steps[Math.min(stepIdx, steps.length - 1)];
+  const pulse = 32 + Math.sin(performance.now() / 140) * 4;
+
+  ctx.beginPath();
+  ctx.arc(st.sx, st.sy, pulse, 0, Math.PI * 2);
+  ctx.fillStyle = inZone ? "rgba(74, 222, 128, 0.35)" : "rgba(250, 204, 21, 0.22)";
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = inZone ? "#22c55e" : "#facc15";
+  ctx.stroke();
+
+  ctx.font = "34px sans-serif";
+  ctx.fillText("⭐", st.sx - 19, st.sy + 12);
+
+  const ax = 260 + Math.max(-195, Math.min(195, (r - l) * 5.6));
+  const ay = 185 + Math.max(-135, Math.min(125, (flx - ext) * 5.0));
+
+  ctx.beginPath();
+  ctx.arc(ax, ay, 18, 0, Math.PI * 2);
+  ctx.fillStyle = inZone ? "#22c55e" : "#38bdf8";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.fillStyle = `rgba(253, 224, 71, ${p.life})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5 * p.life, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+async function finishGame(completed) {
+  playing = false;
+  clearInterval(gamePoll); clearInterval(clockPoll);
+  document.getElementById("btnStart").disabled = false;
+
+  const box = document.getElementById("resultBox");
+  const title = document.getElementById("resultTitle");
+  const saveText = document.getElementById("saveText");
+
+  if (completed) {
+    document.getElementById("holdBar").style.width = "100%";
+    box.className = "result win";
+    title.innerText = `🎉 MISSION COMPLETE! ได้ ${score} แต้ม`;
+    document.getElementById("mission").innerText = "ภารกิจสำเร็จครบทั้ง 5 ดวง!";
+  } else {
+    box.className = "result fail";
+    title.innerText = `💔 MISSION FAIL! ได้ ${score} แต้ม`;
+    document.getElementById("mission").innerText = "หมดเวลา 60 วินาที ลองใหม่อีกครั้งนะ!";
+  }
+
+  saveText.innerText = "กำลังบันทึกคะแนนลง Google Sheets...";
+  try {
+    await fetch(`${getBaseUrl()}/api/game/finish?score=${score}&stars=${stepIdx}`);
+    saveText.innerText = `✅ บันทึก ${score} แต้มลง Google Sheets เรียบร้อยแล้ว!`;
+  } catch (e) {
+    saveText.innerText = `⚠️ ส่งคำสั่งจบเกมไปยัง ESP32 แล้ว (${score} แต้ม)`;
+  }
+}
+
+renderAR(0, 0, 0, 0, false);
+pollESP(false);
+idlePoll = setInterval(() => {
+  if (!playing) pollESP(false);
+}, 2000);
+</script>
+</body>
+</html>
