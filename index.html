@@ -221,71 +221,6 @@
     margin-bottom: 4px;
   }
 
-  .prep-card {
-    display: none;
-    background: linear-gradient(135deg, #f0fdfa, #ffffff);
-    border: 2.5px solid #2dd4bf;
-    border-radius: 22px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-    box-shadow: 0 10px 22px rgba(15, 118, 110, 0.14);
-    text-align: left;
-  }
-  .prep-card.show { display: block; }
-  .prep-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .prep-visual {
-    width: 76px;
-    height: 76px;
-    border-radius: 18px;
-    background: #ccfbf1;
-    border: 2px solid #5eead4;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: #0f766e;
-  }
-  .prep-arrow {
-    font-size: 20px;
-    font-weight: 900;
-    line-height: 1;
-  }
-  .prep-info { flex: 1; }
-  .prep-tag {
-    display: inline-block;
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fcd34d;
-    font-size: 10.5px;
-    font-weight: 900;
-    padding: 2px 8px;
-    border-radius: 99px;
-    margin-bottom: 3px;
-  }
-  .prep-heading {
-    font-size: 15px;
-    font-weight: 900;
-    color: #0f172a;
-  }
-  .prep-desc {
-    font-size: 12px;
-    font-weight: 700;
-    color: #475569;
-    margin-top: 2px;
-    line-height: 1.35;
-  }
-  .prep-actions {
-    margin-top: 10px;
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-  }
-
   .ar-stage {
     position: relative;
     width: 100%;
@@ -315,18 +250,24 @@
     top: 50%;
     transform: translateY(-50%);
     z-index: 4;
-    width: 82px;
-    height: 98px;
-    border-radius: 16px;
-    background: rgba(13, 148, 136, 0.34);
+    width: 84px;
+    height: 104px;
+    border-radius: 18px;
+    background: rgba(15, 118, 110, 0.36);
     border: 2px solid rgba(153, 246, 228, 0.9);
-    box-shadow: 0 0 16px rgba(45, 212, 191, 0.45);
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.42);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     color: #ecfdf5;
     pointer-events: none;
+  }
+  .pose-silhouette {
+    transition: transform 0.22s ease-out;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   .pose-guide-lbl {
     font-size: 10px;
@@ -650,7 +591,7 @@
     <div id="alert2Hr" class="alert-2hr">
       <div class="alert-2hr-title">⏰ นั่งต่อเนื่องเกิน 2 ชั่วโมงแล้ว!</div>
       <div id="sitDesc" class="alert-2hr-desc">ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีเพื่อคลายกล้ามเนื้อกันน้า</div>
-      <button class="primary-btn" onclick="openPoseBriefing()">เริ่มเกมยืดเส้นทันที</button>
+      <button class="primary-btn" onclick="startGameNow()">เริ่มเกมยืดเส้นทันที</button>
       <button class="mini-btn" onclick="dismiss2Hr()">รับทราบ / รีเซ็ต</button>
     </div>
 
@@ -680,35 +621,18 @@
 
     <div id="warn" class="warn"></div>
 
-    <div id="prepCard" class="prep-card">
-      <div class="prep-top">
-        <div id="prepVisual" class="prep-visual">
-          <div id="prepArrow" class="prep-arrow">↑</div>
-          <svg id="prepSvg" width="38" height="38" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="8" r="3.5" fill="#0f766e"/>
-            <path d="M18 12V27M18 15L26 11M18 15L10 11" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="prep-info">
-          <span class="prep-tag">⏸ พักนับเวลา • ดูท่าก่อนเริ่มภารกิจ</span>
-          <div id="prepTitle" class="prep-heading">ท่าที่ต้องทำ</div>
-          <div id="prepDesc" class="prep-desc">ทำตามลูกศรและภาพตัวอย่าง เมื่อพร้อมแล้วกดเริ่มจับเวลา 60 วินาที</div>
-        </div>
-      </div>
-      <div class="prep-actions">
-        <button id="btnBeginTimer" class="primary-btn" onclick="confirmStartTimer()">▶ เริ่มจับเวลา 60 วิ</button>
-      </div>
-    </div>
-
+    <!-- กรอบ AR CAMERA พร้อมเงาตัวอย่างท่าที่เปลี่ยนตามภารกิจให้ทำไปพร้อมกัน -->
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
       <div class="pose-guide">
-        <div id="guideArrow" style="font-size:15px;font-weight:900;line-height:1;">↑</div>
-        <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
-          <circle cx="18" cy="8" r="3.5" fill="#ecfdf5"/>
-          <path d="M18 12V28M18 15L26 11M18 15L10 11" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-        <span id="guideText" class="pose-guide-lbl">GUIDE</span>
+        <div id="guideArrow" style="font-size:14px;font-weight:900;line-height:1;">↑</div>
+        <div id="poseSilhouette" class="pose-silhouette">
+          <svg width="34" height="42" viewBox="0 0 36 44" fill="none">
+            <circle cx="18" cy="8" r="4.2" fill="#ecfdf5"/>
+            <path d="M18 13V28M18 16L27 12M18 16L9 12M18 28L12 39M18 28L24 39" stroke="#ecfdf5" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span id="guideText" class="pose-guide-lbl">BACK</span>
       </div>
       <video id="cam" autoplay playsinline muted></video>
       <canvas id="arCanvas" width="460" height="295"></canvas>
@@ -777,7 +701,6 @@
 
   <div id="resultModal" class="modal-backdrop">
     <div id="modalCard" class="modal-card win">
-      <!-- หน้าสรุปผลตอนจบเกม -->
       <div id="summaryView">
         <div id="modalEmoji" class="modal-emoji">🎉</div>
         <div id="modalBadge" class="modal-badge">MISSION COMPLETE</div>
@@ -802,7 +725,6 @@
         </div>
       </div>
 
-      <!-- กรอบประโยชน์ที่เปิดขึ้นมาข้างในป๊อปอัปเมื่อกดปุ่ม -->
       <div id="benefitsView" style="display:none;">
         <div class="modal-emoji">🌿</div>
         <div class="benefits-frame">
@@ -903,51 +825,46 @@ const steps = [
     code: "MISSION 01",
     name: "BACK STRETCH",
     sub: "เอนหลังแตะดาวบนหัว (15°–25°)",
-    prepTitle: "เอนลำตัวไปด้านหลังเปิดอก (15°–25°)",
-    prepDesc: "นั่งตัวตรงแล้วเอนลำตัวไปด้านหลังเบา ๆ ตามลูกศรขึ้น ค้างท่าไว้ให้นิ่ง",
     arrow: "↑",
+    poseTransform: "translateY(-4px) rotate(-14deg)",
     axis: "extend", min: 15, max: 25, hold: 3.0, sx: 255, sy: 55, guide: "BACK"
   },
   {
     code: "MISSION 02",
     name: "SIDE STRETCH L",
     sub: "เอียงซ้ายแตะดาวฝั่งซ้าย (20°–30°)",
-    prepTitle: "เอียงลำตัวไปทางซ้าย (20°–30°)",
-    prepDesc: "เอียงลำตัวไปด้านซ้ายตามลูกศรเพื่อยืดกล้ามเนื้อสีข้าง ค้างท่าไว้ให้นิ่ง",
     arrow: "←",
+    poseTransform: "translateX(-5px) rotate(-18deg)",
     axis: "left", min: 20, max: 30, hold: 3.0, sx: 115, sy: 150, guide: "LEFT"
   },
   {
     code: "MISSION 02B",
     name: "SIDE STRETCH R",
     sub: "เอียงขวาแตะดาวฝั่งขวา (20°–30°)",
-    prepTitle: "เอียงลำตัวไปทางขวา (20°–30°)",
-    prepDesc: "เอียงลำตัวไปด้านขวาตามลูกศรเพื่อยืดกล้ามเนื้อสีข้าง ค้างท่าไว้ให้นิ่ง",
     arrow: "→",
+    poseTransform: "translateX(5px) rotate(18deg)",
     axis: "right", min: 20, max: 30, hold: 3.0, sx: 375, sy: 150, guide: "RIGHT"
   },
   {
     code: "MISSION 03",
     name: "GENTLE FLEX",
     sub: "ก้มเบา ๆ แตะดาวด้านล่าง (15°–20°)",
-    prepTitle: "ก้มลำตัวลงเบา ๆ (15°–20°)",
-    prepDesc: "ก้มตัวลงช้า ๆ ตามลูกศรลง ห้ามก้มลึกเกิน 25° ค้างท่าไว้ให้นิ่ง",
     arrow: "↓",
+    poseTransform: "translateY(5px) rotate(14deg)",
     axis: "flex", min: 15, max: 20, hold: 2.0, sx: 255, sy: 245, guide: "FLEX"
   },
   {
     code: "MISSION 04",
     name: "CENTER RESET",
     sub: "กลับมานั่งตัวตรงกลาง (0° ± 5°)",
-    prepTitle: "กลับมานั่งตัวตรงสมดุล (0° ± 5°)",
-    prepDesc: "ผ่อนคลายและดึงลำตัวกลับมาตั้งตรงกลางเพื่อรับดาวสุดท้าย",
     arrow: "◎",
+    poseTransform: "translate(0px, 0px) rotate(0deg)",
     axis: "neutral", min: 0, max: 5, hold: 2.0, sx: 255, sy: 155, guide: "CENTER"
   }
 ];
 
 let camStream = null, camOn = false;
-let playing = false, paused = false, inBriefing = false;
+let playing = false, paused = false;
 let stepIdx = 0, timeLeft = 60, holdSec = 0, score = 0, lastTs = 0;
 let dPitch = 0, dRoll = 0, signP = -1, signR = -1, sitMin = 0;
 let espConnected = false, mpuReady = false, lastSensorMs = 0;
@@ -977,6 +894,12 @@ function updateLiveCardMotion() {
   const moveY = Math.max(-10, Math.min(10, dPitch * 0.35));
   const tilt  = Math.max(-2.5, Math.min(2.5, dRoll * 0.08));
   card.style.transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+}
+
+function updatePoseShadow(st) {
+  document.getElementById("guideArrow").innerText = st.arrow;
+  document.getElementById("guideText").innerText = st.guide;
+  document.getElementById("poseSilhouette").style.transform = st.poseTransform || "none";
 }
 
 async function toggleCamera() {
@@ -1037,34 +960,13 @@ function closeModal() {
 
 function closeModalAndRestart() {
   closeModal();
-  openPoseBriefing();
+  startGameNow();
 }
 
-function openPoseBriefing() {
+function startGameNow() {
   closeModal();
   document.getElementById("alert2Hr").classList.remove("show");
 
-  playing = false;
-  paused = false;
-  inBriefing = true;
-  clearInterval(gamePoll); clearInterval(clockPoll);
-
-  const first = steps[0];
-  document.getElementById("prepArrow").innerText = first.arrow;
-  document.getElementById("prepTitle").innerText = first.prepTitle;
-  document.getElementById("prepDesc").innerText = first.prepDesc;
-  document.getElementById("guideArrow").innerText = first.arrow;
-  document.getElementById("guideText").innerText = first.guide;
-  document.getElementById("prepCard").classList.add("show");
-
-  const btn = document.getElementById("btnStart");
-  btn.innerText = "▶ เริ่มจับเวลา 60 วิ";
-  btn.classList.remove("playing");
-}
-
-function confirmStartTimer() {
-  document.getElementById("prepCard").classList.remove("show");
-  inBriefing = false;
   playing = true;
   paused = false;
   stepIdx = 0;
@@ -1089,7 +991,7 @@ function confirmStartTimer() {
   clearInterval(gamePoll); clearInterval(clockPoll);
   gamePoll = setInterval(() => pollESP(true), 150);
   clockPoll = setInterval(() => {
-    if (!playing || paused || inBriefing) return;
+    if (!playing || paused) return;
     timeLeft--;
     document.getElementById("time").innerText = formatClock(timeLeft);
     if (timeLeft <= 0) finishGame(false);
@@ -1097,10 +999,8 @@ function confirmStartTimer() {
 }
 
 function handleMainAction() {
-  if (!playing && !inBriefing) {
-    openPoseBriefing();
-  } else if (inBriefing) {
-    confirmStartTimer();
+  if (!playing) {
+    startGameNow();
   } else {
     paused = !paused;
     const btn = document.getElementById("btnStart");
@@ -1113,8 +1013,6 @@ function handleMainAction() {
 function exitGame() {
   playing = false;
   paused = false;
-  inBriefing = false;
-  document.getElementById("prepCard").classList.remove("show");
   clearInterval(gamePoll); clearInterval(clockPoll);
   const btn = document.getElementById("btnStart");
   btn.innerText = "▶ START GAME";
@@ -1135,8 +1033,7 @@ function applyMissionHeader(st, isActiveMode) {
   }
   document.getElementById("mission").innerText = st.name;
   document.getElementById("missionSub").innerHTML = `${st.sub} • นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที`;
-  document.getElementById("guideArrow").innerText = st.arrow;
-  document.getElementById("guideText").innerText = st.guide;
+  updatePoseShadow(st);
 }
 
 function updateSystemStatusUI() {
@@ -1173,6 +1070,7 @@ function updateSystemStatusUI() {
   }
 
   if (!playing) {
+    updatePoseShadow(steps[0]);
     const badge = document.getElementById("missionBadge");
     if (allReady) {
       badge.className = "mission-badge ready";
@@ -1215,14 +1113,14 @@ async function pollESP(isGameLoop) {
     updateLiveCardMotion();
 
     const banner = document.getElementById("alert2Hr");
-    if (j.sit2h === 1 && !playing && !inBriefing) {
+    if (j.sit2h === 1 && !playing) {
       document.getElementById("sitDesc").innerText = `นั่งต่อเนื่องครบ ${sitMin} นาทีแล้ว! ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีกันน้า`;
       banner.classList.add("show");
     } else if (j.sit2h === 0) {
       banner.classList.remove("show");
     }
 
-    if (isGameLoop && playing && !paused && !inBriefing) {
+    if (isGameLoop && playing && !paused) {
       stepGame();
     } else {
       renderAR(0, 0, 0, 0, false);
@@ -1377,8 +1275,6 @@ function renderAR(l, r, ext, flx, inZone) {
 async function finishGame(completed) {
   playing = false;
   paused = false;
-  inBriefing = false;
-  document.getElementById("prepCard").classList.remove("show");
   clearInterval(gamePoll); clearInterval(clockPoll);
 
   const btn = document.getElementById("btnStart");
