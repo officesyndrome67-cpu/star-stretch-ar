@@ -8,48 +8,104 @@
   :root {
     --bg-top: #99f6e4;
     --bg-mid: #ccfbf1;
-    --bg-bot: #e0f2fe;
+    --bg-bot: #fce7f3;
     --accent: #0d9488;
     --accent-dark: #0f766e;
     --accent-soft: #f0fdfa;
     --border-card: #5eead4;
-    --card-bg: rgba(255, 255, 255, 0.96);
+    --card-bg: rgba(255, 255, 255, 0.92);
     --text-main: #0f172a;
   }
-  body.sky-theme {
-    --bg-top: #bae6fd;
-    --bg-mid: #e0f7fa;
-    --bg-bot: #fce7f3;
+
+  /* ธีม 4 ฤดูกาล */
+  body.season-spring {
+    --bg-top: #99f6e4;
+    --bg-mid: #fce7f3;
+    --bg-bot: #fbcfe8;
+    --accent: #0d9488;
+    --accent-dark: #0f766e;
+    --accent-soft: #f0fdfa;
+    --border-card: #5eead4;
+  }
+  body.season-summer {
+    --bg-top: #7dd3fc;
+    --bg-mid: #99f6e4;
+    --bg-bot: #fef08a;
     --accent: #0284c7;
     --accent-dark: #0369a1;
     --accent-soft: #f0f9ff;
+    --border-card: #38bdf8;
+  }
+  body.season-autumn {
+    --bg-top: #fde68a;
+    --bg-mid: #fed7aa;
+    --bg-bot: #fecaca;
+    --accent: #d97706;
+    --accent-dark: #b45309;
+    --accent-soft: #fffbeb;
+    --border-card: #fbbf24;
+  }
+  body.season-winter {
+    --bg-top: #bae6fd;
+    --bg-mid: #e0f2fe;
+    --bg-bot: #ccfbf1;
+    --accent: #0284c7;
+    --accent-dark: #075985;
+    --accent-soft: #f0f9ff;
     --border-card: #7dd3fc;
   }
+
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+    background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    background-size: 200% 200%;
+    animation: bgFlow 12s ease-in-out infinite alternate;
     color: var(--text-main);
     margin: 0;
     padding: 16px 12px 42px;
     min-height: 100vh;
     text-align: center;
+    transition: background 0.6s ease;
+    overflow-x: hidden;
   }
+  @keyframes bgFlow {
+    0% { background-position: 0% 20%; }
+    100% { background-position: 100% 80%; }
+  }
+
+  /* แคนวาสพื้นหลังฤดูกาลเคลื่อนไหว */
+  canvas#seasonCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  h1, .wrap {
+    position: relative;
+    z-index: 1;
+  }
+
   h1 {
     margin: 2px 0 12px;
     font-size: 24px;
     font-weight: 900;
     color: var(--accent-dark);
-    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.95);
   }
   .wrap {
     max-width: 620px;
     margin: 0 auto;
     background: var(--card-bg);
+    backdrop-filter: blur(8px);
     border: 3px solid var(--border-card);
     border-radius: 28px;
     padding: 18px;
-    box-shadow: 0 16px 36px rgba(13, 148, 136, 0.18);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+    transition: border-color 0.4s ease;
   }
   .top-bar {
     display: flex;
@@ -66,10 +122,10 @@
     font-weight: 700;
   }
   .top-bar input {
-    width: 145px;
+    width: 138px;
     padding: 7px 10px;
     border-radius: 12px;
-    border: 2px solid #99f6e4;
+    border: 2px solid var(--border-card);
     font-size: 13.5px;
     font-weight: 700;
     color: #0f172a;
@@ -80,18 +136,44 @@
     background: #e2e8f0;
     color: #1e293b;
     border: none;
-    padding: 8px 13px;
+    padding: 8px 12px;
     border-radius: 12px;
     font-weight: 800;
     font-size: 12.5px;
     cursor: pointer;
-    transition: transform 0.1s;
+    transition: transform 0.1s, background 0.25s;
   }
   .mini-btn:active { transform: scale(0.97); }
   .mini-btn.active {
     background: linear-gradient(135deg, var(--accent), var(--accent-dark));
     color: #fff;
-    box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+  }
+
+  /* แถบเลือกฤดูกาล */
+  .season-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .season-chip {
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px solid #cbd5e1;
+    color: #334155;
+    border-radius: 99px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .season-chip.selected {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border-color: var(--accent-dark);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
   }
 
   .alert-2hr {
@@ -157,7 +239,7 @@
     overflow: hidden;
     border: 3.5px solid var(--accent);
     background: #0f172a;
-    box-shadow: 0 10px 24px rgba(13, 148, 136, 0.2);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
   }
   video#cam {
     position: absolute;
@@ -196,13 +278,13 @@
 
   /* กล่องวัดค่ามุมเด่นพิเศษ */
   .angle-panel {
-    background: linear-gradient(135deg, #0f766e, #0d9488 55%, #0284c7);
-    border: 3px solid #99f6e4;
+    background: linear-gradient(135deg, var(--accent-dark), var(--accent) 55%, #0284c7);
+    border: 3px solid var(--border-card);
     border-radius: 22px;
     padding: 14px;
     margin-bottom: 14px;
     color: #ffffff;
-    box-shadow: 0 10px 22px rgba(13, 148, 136, 0.28);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22);
   }
   .angle-panel-head {
     display: flex;
@@ -211,10 +293,10 @@
     font-size: 13px;
     font-weight: 800;
     margin-bottom: 10px;
-    color: #ccfbf1;
+    color: #f0fdfa;
   }
   .conn-badge {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.22);
     padding: 4px 10px;
     border-radius: 99px;
     font-size: 12px;
@@ -231,12 +313,12 @@
     color: #0f172a;
     border-radius: 16px;
     padding: 10px 8px;
-    border: 2px solid #5eead4;
+    border: 2px solid var(--border-card);
   }
   .angle-label {
     font-size: 12px;
     font-weight: 800;
-    color: #0f766e;
+    color: var(--accent-dark);
     text-transform: uppercase;
   }
   .angle-val {
@@ -252,7 +334,7 @@
     color: #64748b;
   }
   .target-pill {
-    background: rgba(15, 23, 42, 0.28);
+    background: rgba(15, 23, 42, 0.3);
     border: 1.5px solid rgba(255, 255, 255, 0.35);
     border-radius: 12px;
     padding: 7px 10px;
@@ -274,7 +356,7 @@
     gap: 10px;
   }
   .main-btn {
-    background: linear-gradient(180deg, #14b8a6, var(--accent-dark));
+    background: linear-gradient(180deg, var(--accent), var(--accent-dark));
     color: #fff;
     border: none;
     padding: 13px 24px;
@@ -282,7 +364,7 @@
     font-size: 16px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
   }
   .main-btn:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
   .main-btn.pink {
@@ -293,8 +375,8 @@
   /* การ์ดประโยชน์พร้อมภาพประกอบ */
   .benefits-card {
     margin-top: 16px;
-    background: linear-gradient(135deg, #f0fdfa, #eff6ff);
-    border: 2.5px solid #5eead4;
+    background: linear-gradient(135deg, var(--accent-soft), #eff6ff);
+    border: 2.5px solid var(--border-card);
     border-radius: 22px;
     padding: 16px;
     text-align: left;
@@ -302,7 +384,7 @@
   .benefits-title {
     font-weight: 900;
     font-size: 16.5px;
-    color: #0f766e;
+    color: var(--accent-dark);
     margin-bottom: 12px;
     text-align: center;
   }
@@ -319,10 +401,10 @@
     align-items: flex-start;
     gap: 10px;
     background: #ffffff;
-    border: 1.5px solid #ccfbf1;
+    border: 1.5px solid var(--border-card);
     border-radius: 16px;
     padding: 10px;
-    box-shadow: 0 4px 10px rgba(13, 148, 136, 0.06);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
   }
   .benefit-icon {
     flex-shrink: 0;
@@ -424,14 +506,24 @@
   }
 </style>
 </head>
-<body>
+<body class="season-spring">
+  <!-- พื้นหลังฤดูกาลเคลื่อนไหว -->
+  <canvas id="seasonCanvas"></canvas>
+
   <h1>✨ AR Star Stretch เก็บดาวคลายเส้น 1 นาที</h1>
   <div class="wrap">
     <div class="top-bar">
       <span>🌐 ESP32 IP:</span>
       <input id="espIp" type="text" value="10.11.70.130" placeholder="เช่น 10.11.70.130">
       <button id="btnCam" class="mini-btn" onclick="toggleCamera()">📷 เปิดกล้อง AR</button>
-      <button id="btnTheme" class="mini-btn active" onclick="toggleTheme()">🎨 ธีมเทอร์ควอยซ์</button>
+    </div>
+
+    <!-- ปุ่มเปลี่ยนฤดูกาลเคลื่อนไหว 4 ฤดู -->
+    <div class="season-bar">
+      <button id="chip-spring" class="season-chip selected" onclick="setSeason('spring')">🌸 ใบไม้ผลิ</button>
+      <button id="chip-summer" class="season-chip" onclick="setSeason('summer')">☀️ ฤดูร้อน</button>
+      <button id="chip-autumn" class="season-chip" onclick="setSeason('autumn')">🍂 ใบไม้ร่วง</button>
+      <button id="chip-winter" class="season-chip" onclick="setSeason('winter')">❄️ ฤดูหนาว</button>
     </div>
 
     <div id="alert2Hr" class="alert-2hr">
@@ -571,6 +663,120 @@
   </div>
 
 <script>
+/* =========================================================
+   ส่วนเอฟเฟกต์พื้นหลัง 4 ฤดูกาลเคลื่อนไหว (Season Background)
+   ========================================================= */
+const sCanvas = document.getElementById("seasonCanvas");
+const sCtx = sCanvas.getContext("2d");
+let currentSeason = "spring";
+let seasonItems = [];
+
+function resizeSeasonCanvas() {
+  sCanvas.width = window.innerWidth;
+  sCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeSeasonCanvas);
+resizeSeasonCanvas();
+
+function createSeasonItem(randomY = true) {
+  const w = sCanvas.width || window.innerWidth;
+  const h = sCanvas.height || window.innerHeight;
+  const isSummer = (currentSeason === "summer");
+  return {
+    x: Math.random() * w,
+    y: randomY ? Math.random() * h : (isSummer ? h + 20 : -20),
+    size: 8 + Math.random() * 12,
+    speedY: isSummer ? -(0.5 + Math.random() * 1.1) : (0.8 + Math.random() * 1.6),
+    speedX: (Math.random() - 0.5) * 1.2,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.04,
+    sway: Math.random() * 100
+  };
+}
+
+function initSeasonParticles() {
+  seasonItems = [];
+  for (let i = 0; i < 34; i++) {
+    seasonItems.push(createSeasonItem(true));
+  }
+}
+
+function setSeason(season) {
+  currentSeason = season;
+  document.body.className = `season-${season}`;
+  ["spring", "summer", "autumn", "winter"].forEach(s => {
+    const chip = document.getElementById(`chip-${s}`);
+    if (chip) chip.classList.toggle("selected", s === season);
+  });
+  initSeasonParticles();
+}
+
+function drawSeasonLoop() {
+  const w = sCanvas.width;
+  const h = sCanvas.height;
+  sCtx.clearRect(0, 0, w, h);
+
+  const t = performance.now() * 0.0015;
+  for (let i = 0; i < seasonItems.length; i++) {
+    const p = seasonItems[i];
+    p.y += p.speedY;
+    p.x += p.speedX + Math.sin(t + p.sway) * 0.6;
+    p.angle += p.spin;
+
+    if (currentSeason === "summer") {
+      if (p.y < -30) seasonItems[i] = createSeasonItem(false);
+    } else {
+      if (p.y > h + 30) seasonItems[i] = createSeasonItem(false);
+    }
+    if (p.x < -30) p.x = w + 20;
+    if (p.x > w + 30) p.x = -20;
+
+    sCtx.save();
+    sCtx.translate(p.x, p.y);
+    sCtx.rotate(p.angle);
+
+    if (currentSeason === "spring") {
+      // กลีบดอกซากุระสีชมพูอ่อน
+      sCtx.fillStyle = "rgba(244, 114, 182, 0.55)";
+      sCtx.beginPath();
+      sCtx.ellipse(0, 0, p.size * 0.65, p.size * 0.38, 0, 0, Math.PI * 2);
+      sCtx.fill();
+    } else if (currentSeason === "summer") {
+      // ฟองแสงแดดอบอุ่นระยิบระยับ
+      const grad = sCtx.createRadialGradient(0, 0, 1, 0, 0, p.size);
+      grad.addColorStop(0, "rgba(254, 240, 138, 0.75)");
+      grad.addColorStop(1, "rgba(253, 224, 71, 0)");
+      sCtx.fillStyle = grad;
+      sCtx.beginPath();
+      sCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+      sCtx.fill();
+    } else if (currentSeason === "autumn") {
+      // ใบไม้ร่วงสีส้มทอง
+      sCtx.fillStyle = (i % 2 === 0) ? "rgba(234, 88, 12, 0.55)" : "rgba(217, 119, 6, 0.55)";
+      sCtx.beginPath();
+      sCtx.moveTo(0, -p.size * 0.7);
+      sCtx.quadraticCurveTo(p.size * 0.7, 0, 0, p.size * 0.7);
+      sCtx.quadraticCurveTo(-p.size * 0.7, 0, 0, -p.size * 0.7);
+      sCtx.fill();
+    } else {
+      // เกล็ดหิมะฤดูหนาว
+      sCtx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      sCtx.beginPath();
+      sCtx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+      sCtx.fill();
+    }
+
+    sCtx.restore();
+  }
+  requestAnimationFrame(drawSeasonLoop);
+}
+
+initSeasonParticles();
+drawSeasonLoop();
+
+/* =========================================================
+   ส่วนระบบเกม AR เก็บดาวและเชื่อมต่อ ESP32
+   ========================================================= */
 const steps = [
   { name: "ด่าน 1: เอนหลังแตะดาวบนหัว (15°–25°)", axis: "extend",  min: 15, max: 25, hold: 3.0, sx: 260, sy: 62 },
   { name: "ด่าน 2A: เอียงตัวแตะดาวด้านซ้าย (20°–30°)", axis: "left",    min: 20, max: 30, hold: 3.0, sx: 85,  sy: 175 },
@@ -592,13 +798,6 @@ const ctx = canvas.getContext("2d");
 function getBaseUrl() {
   const raw = document.getElementById("espIp").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   return `http://${raw}`;
-}
-
-function toggleTheme() {
-  document.body.classList.toggle("sky-theme");
-  const btn = document.getElementById("btnTheme");
-  const isSky = document.body.classList.contains("sky-theme");
-  btn.innerText = isSky ? "🎨 ธีมฟ้าชมพู" : "🎨 ธีมเทอร์ควอยซ์";
 }
 
 async function toggleCamera() {
