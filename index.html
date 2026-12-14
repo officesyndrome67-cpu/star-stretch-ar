@@ -17,7 +17,6 @@
     --text-main: #0f172a;
   }
 
-  /* ธีม 4 ฤดูกาล */
   body.season-spring {
     --bg-top: #99f6e4;
     --bg-mid: #fce7f3;
@@ -59,8 +58,8 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
-    background-size: 200% 200%;
-    animation: bgFlow 12s ease-in-out infinite alternate;
+    background-size: 220% 220%;
+    animation: bgFlow 10s ease-in-out infinite alternate;
     color: var(--text-main);
     margin: 0;
     padding: 16px 12px 42px;
@@ -70,11 +69,10 @@
     overflow-x: hidden;
   }
   @keyframes bgFlow {
-    0% { background-position: 0% 20%; }
-    100% { background-position: 100% 80%; }
+    0% { background-position: 0% 15%; }
+    100% { background-position: 100% 85%; }
   }
 
-  /* แคนวาสพื้นหลังฤดูกาลเคลื่อนไหว */
   canvas#seasonCanvas {
     position: fixed;
     inset: 0;
@@ -100,7 +98,7 @@
     max-width: 620px;
     margin: 0 auto;
     background: var(--card-bg);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(6px);
     border: 3px solid var(--border-card);
     border-radius: 28px;
     padding: 18px;
@@ -150,7 +148,6 @@
     box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
   }
 
-  /* แถบเลือกฤดูกาล */
   .season-bar {
     display: flex;
     flex-wrap: wrap;
@@ -159,11 +156,11 @@
     margin-bottom: 12px;
   }
   .season-chip {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.9);
     border: 2px solid #cbd5e1;
     color: #334155;
     border-radius: 99px;
-    padding: 5px 12px;
+    padding: 6px 12px;
     font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
@@ -189,7 +186,6 @@
   .alert-2hr-title { font-size: 18px; font-weight: 900; color: #be123c; margin-bottom: 4px; }
   .alert-2hr-desc { font-size: 14px; color: #475569; margin-bottom: 10px; }
 
-  /* HUD สถานะเกม */
   .hud {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -208,7 +204,6 @@
   .hud-star { background: linear-gradient(135deg, #fefce8, #fef08a); border-color: #fde047; color: #a16207; }
   .hud-score { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #86efac; color: #15803d; }
 
-  /* กล่องภารกิจเด่น */
   .mission {
     background: linear-gradient(135deg, #fffbeb, #fef3c7);
     border: 2.5px solid #f59e0b;
@@ -228,7 +223,6 @@
     margin-bottom: 6px;
   }
 
-  /* กรอบกล้อง AR */
   .ar-stage {
     position: relative;
     width: 100%;
@@ -259,7 +253,6 @@
     display: block;
   }
 
-  /* แถบค้างท่า */
   .bar-bg {
     width: 100%;
     height: 24px;
@@ -276,7 +269,6 @@
     transition: width 0.1s;
   }
 
-  /* กล่องวัดค่ามุมเด่นพิเศษ */
   .angle-panel {
     background: linear-gradient(135deg, var(--accent-dark), var(--accent) 55%, #0284c7);
     border: 3px solid var(--border-card);
@@ -348,7 +340,6 @@
     color: #ffffff;
   }
 
-  /* ปุ่มควบคุม */
   .controls {
     display: flex;
     flex-wrap: wrap;
@@ -372,7 +363,6 @@
     box-shadow: 0 6px 16px rgba(219, 39, 119, 0.25);
   }
 
-  /* การ์ดประโยชน์พร้อมภาพประกอบ */
   .benefits-card {
     margin-top: 16px;
     background: linear-gradient(135deg, var(--accent-soft), #eff6ff);
@@ -427,7 +417,6 @@
     margin-bottom: 2px;
   }
 
-  /* ป๊อปอัปสรุปผลเมื่อเล่นจบ */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -507,7 +496,6 @@
 </style>
 </head>
 <body class="season-spring">
-  <!-- พื้นหลังฤดูกาลเคลื่อนไหว -->
   <canvas id="seasonCanvas"></canvas>
 
   <h1>✨ AR Star Stretch เก็บดาวคลายเส้น 1 นาที</h1>
@@ -518,7 +506,6 @@
       <button id="btnCam" class="mini-btn" onclick="toggleCamera()">📷 เปิดกล้อง AR</button>
     </div>
 
-    <!-- ปุ่มเปลี่ยนฤดูกาลเคลื่อนไหว 4 ฤดู -->
     <div class="season-bar">
       <button id="chip-spring" class="season-chip selected" onclick="setSeason('spring')">🌸 ใบไม้ผลิ</button>
       <button id="chip-summer" class="season-chip" onclick="setSeason('summer')">☀️ ฤดูร้อน</button>
@@ -549,7 +536,6 @@
 
     <div class="bar-bg"><div id="holdBar" class="bar-fill"></div></div>
 
-    <!-- กรอบวัดค่ามุมเด่นพิเศษ -->
     <div class="angle-panel">
       <div class="angle-panel-head">
         <span>📐 มาตรวัดองศาท่าทางแบบเรียลไทม์</span>
@@ -575,7 +561,6 @@
       <button class="main-btn pink" onclick="exitGame()">ออกจากโหมดเกม</button>
     </div>
 
-    <!-- การ์ดประโยชน์พร้อมภาพประกอบ SVG -->
     <div class="benefits-card">
       <div class="benefits-title">💡 ประโยชน์ที่ได้รับจากการยืดเส้น 1 นาที</div>
       <div class="benefit-grid">
@@ -638,7 +623,6 @@
     </div>
   </div>
 
-  <!-- ป๊อปอัปเด้งกลางหน้าจอเมื่อเล่นจบ -->
   <div id="resultModal" class="modal-backdrop">
     <div id="modalCard" class="modal-card win">
       <div id="modalEmoji" class="modal-emoji">🎉</div>
@@ -663,13 +647,17 @@
   </div>
 
 <script>
-/* =========================================================
-   ส่วนเอฟเฟกต์พื้นหลัง 4 ฤดูกาลเคลื่อนไหว (Season Background)
-   ========================================================= */
 const sCanvas = document.getElementById("seasonCanvas");
 const sCtx = sCanvas.getContext("2d");
 let currentSeason = "spring";
 let seasonItems = [];
+
+const SEASON_GLYPHS = {
+  spring: "🌸",
+  summer: "☀️",
+  autumn: "🍂",
+  winter: "❄️"
+};
 
 function resizeSeasonCanvas() {
   sCanvas.width = window.innerWidth;
@@ -684,10 +672,10 @@ function createSeasonItem(randomY = true) {
   const isSummer = (currentSeason === "summer");
   return {
     x: Math.random() * w,
-    y: randomY ? Math.random() * h : (isSummer ? h + 20 : -20),
-    size: 8 + Math.random() * 12,
-    speedY: isSummer ? -(0.5 + Math.random() * 1.1) : (0.8 + Math.random() * 1.6),
-    speedX: (Math.random() - 0.5) * 1.2,
+    y: randomY ? Math.random() * h : (isSummer ? h + 30 : -30),
+    fontSize: 18 + Math.random() * 14,
+    speedY: isSummer ? -(0.8 + Math.random() * 1.3) : (1.0 + Math.random() * 1.8),
+    speedX: (Math.random() - 0.5) * 1.4,
     angle: Math.random() * Math.PI * 2,
     spin: (Math.random() - 0.5) * 0.04,
     sway: Math.random() * 100
@@ -696,7 +684,7 @@ function createSeasonItem(randomY = true) {
 
 function initSeasonParticles() {
   seasonItems = [];
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 28; i++) {
     seasonItems.push(createSeasonItem(true));
   }
 }
@@ -716,56 +704,31 @@ function drawSeasonLoop() {
   const h = sCanvas.height;
   sCtx.clearRect(0, 0, w, h);
 
-  const t = performance.now() * 0.0015;
+  const t = performance.now() * 0.0018;
+  const glyph = SEASON_GLYPHS[currentSeason] || "🌸";
+
   for (let i = 0; i < seasonItems.length; i++) {
     const p = seasonItems[i];
     p.y += p.speedY;
-    p.x += p.speedX + Math.sin(t + p.sway) * 0.6;
+    p.x += p.speedX + Math.sin(t + p.sway) * 0.9;
     p.angle += p.spin;
 
     if (currentSeason === "summer") {
-      if (p.y < -30) seasonItems[i] = createSeasonItem(false);
+      if (p.y < -40) seasonItems[i] = createSeasonItem(false);
     } else {
-      if (p.y > h + 30) seasonItems[i] = createSeasonItem(false);
+      if (p.y > h + 40) seasonItems[i] = createSeasonItem(false);
     }
-    if (p.x < -30) p.x = w + 20;
-    if (p.x > w + 30) p.x = -20;
+    if (p.x < -40) p.x = w + 30;
+    if (p.x > w + 40) p.x = -30;
 
     sCtx.save();
     sCtx.translate(p.x, p.y);
     sCtx.rotate(p.angle);
-
-    if (currentSeason === "spring") {
-      // กลีบดอกซากุระสีชมพูอ่อน
-      sCtx.fillStyle = "rgba(244, 114, 182, 0.55)";
-      sCtx.beginPath();
-      sCtx.ellipse(0, 0, p.size * 0.65, p.size * 0.38, 0, 0, Math.PI * 2);
-      sCtx.fill();
-    } else if (currentSeason === "summer") {
-      // ฟองแสงแดดอบอุ่นระยิบระยับ
-      const grad = sCtx.createRadialGradient(0, 0, 1, 0, 0, p.size);
-      grad.addColorStop(0, "rgba(254, 240, 138, 0.75)");
-      grad.addColorStop(1, "rgba(253, 224, 71, 0)");
-      sCtx.fillStyle = grad;
-      sCtx.beginPath();
-      sCtx.arc(0, 0, p.size, 0, Math.PI * 2);
-      sCtx.fill();
-    } else if (currentSeason === "autumn") {
-      // ใบไม้ร่วงสีส้มทอง
-      sCtx.fillStyle = (i % 2 === 0) ? "rgba(234, 88, 12, 0.55)" : "rgba(217, 119, 6, 0.55)";
-      sCtx.beginPath();
-      sCtx.moveTo(0, -p.size * 0.7);
-      sCtx.quadraticCurveTo(p.size * 0.7, 0, 0, p.size * 0.7);
-      sCtx.quadraticCurveTo(-p.size * 0.7, 0, 0, -p.size * 0.7);
-      sCtx.fill();
-    } else {
-      // เกล็ดหิมะฤดูหนาว
-      sCtx.fillStyle = "rgba(255, 255, 255, 0.85)";
-      sCtx.beginPath();
-      sCtx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
-      sCtx.fill();
-    }
-
+    sCtx.globalAlpha = 0.72;
+    sCtx.font = `${Math.round(p.fontSize)}px sans-serif`;
+    sCtx.textAlign = "center";
+    sCtx.textBaseline = "middle";
+    sCtx.fillText(glyph, 0, 0);
     sCtx.restore();
   }
   requestAnimationFrame(drawSeasonLoop);
@@ -774,9 +737,6 @@ function drawSeasonLoop() {
 initSeasonParticles();
 drawSeasonLoop();
 
-/* =========================================================
-   ส่วนระบบเกม AR เก็บดาวและเชื่อมต่อ ESP32
-   ========================================================= */
 const steps = [
   { name: "ด่าน 1: เอนหลังแตะดาวบนหัว (15°–25°)", axis: "extend",  min: 15, max: 25, hold: 3.0, sx: 260, sy: 62 },
   { name: "ด่าน 2A: เอียงตัวแตะดาวด้านซ้าย (20°–30°)", axis: "left",    min: 20, max: 30, hold: 3.0, sx: 85,  sy: 175 },
