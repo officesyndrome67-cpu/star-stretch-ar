@@ -61,7 +61,6 @@
     100% { background-position: 100% 85%; }
   }
 
-  /* พื้นหลังฤดูกาลแบบเคลื่อนไหวได้ (สุ่มอัตโนมัติ) */
   canvas#seasonCanvas {
     position: fixed;
     inset: 0;
@@ -192,12 +191,99 @@
   .alert-2hr-title { font-size: 16px; font-weight: 900; color: #be123c; margin-bottom: 4px; }
   .alert-2hr-desc { font-size: 13px; color: #475569; margin-bottom: 8px; }
 
+  /* กล่อง LIVE POSTURE ด้านบน */
+  .live-card {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2.5px solid #5eead4;
+    border-radius: 22px;
+    padding: 11px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.1);
+  }
+  .live-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--teal-main);
+  }
+  .live-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .angle-pair {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    justify-content: center;
+  }
+  .angle-divider {
+    width: 1.5px;
+    height: 36px;
+    background: #cbd5e1;
+  }
+  .angle-lbl { font-size: 11.5px; font-weight: 800; color: #64748b; }
+  .angle-num { font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.15; }
+  .detect-pill {
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    color: #15803d;
+    border-radius: 16px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1.25;
+    min-width: 124px;
+  }
+  .detect-pill.waiting {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+  .bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 9px;
+  }
+  .bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #14b8a6, #22c55e);
+    transition: width 0.1s;
+  }
+
+  /* แถบ Time / Stars / Score ด้านบน */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hud-box {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #bae6fd;
+    border-radius: 18px;
+    padding: 8px 6px;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.06);
+  }
+  .hud-top { font-size: 16px; font-weight: 900; color: #0f172a; }
+  .hud-lbl { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 1px; }
+
+  /* การ์ด MISSION ด้านล่าง (สลับลงมาจากด้านบน) */
   .mission-card {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), #f0fdfa);
     border: 2.5px solid #5eead4;
     border-radius: 22px;
     padding: 10px 14px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -236,73 +322,6 @@
     font-weight: 800;
     font-size: 12.5px;
     margin-bottom: 4px;
-  }
-
-  .ar-stage {
-    position: relative;
-    width: 100%;
-    height: 295px;
-    margin: 0 auto 10px;
-    border-radius: 24px;
-    overflow: hidden;
-    border: 3.5px solid #2dd4bf;
-    background: #1e293b;
-    box-shadow: 0 12px 26px rgba(15, 118, 110, 0.22);
-  }
-  .ar-tag {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 4;
-    background: rgba(15, 23, 42, 0.72);
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 5px 10px;
-    border-radius: 99px;
-  }
-  .pose-guide {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 4;
-    width: 82px;
-    height: 98px;
-    border-radius: 16px;
-    background: rgba(13, 148, 136, 0.34);
-    border: 2px solid rgba(153, 246, 228, 0.9);
-    box-shadow: 0 0 16px rgba(45, 212, 191, 0.45);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #ecfdf5;
-    pointer-events: none;
-  }
-  .pose-guide-lbl {
-    font-size: 10px;
-    font-weight: 900;
-    margin-top: 2px;
-    letter-spacing: 0.4px;
-  }
-  video#cam {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scaleX(-1);
-    display: none;
-    z-index: 1;
-  }
-  video#cam.active { display: block; }
-  canvas#arCanvas {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    display: block;
   }
 
   .prep-card {
@@ -370,90 +389,80 @@
     justify-content: flex-end;
   }
 
-  .live-card {
-    background: rgba(255, 255, 255, 0.94);
-    border: 2px solid #99f6e4;
-    border-radius: 22px;
-    padding: 11px 14px;
-    margin-bottom: 10px;
-    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.09);
-  }
-  .live-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 11.5px;
-    font-weight: 900;
-    color: var(--teal-main);
-  }
-  .live-body {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .angle-pair {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex: 1;
-    justify-content: center;
-  }
-  .angle-divider {
-    width: 1.5px;
-    height: 36px;
-    background: #cbd5e1;
-  }
-  .angle-lbl { font-size: 11.5px; font-weight: 800; color: #64748b; }
-  .angle-num { font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.15; }
-  .detect-pill {
-    background: #f0fdf4;
-    border: 2px solid #86efac;
-    color: #15803d;
-    border-radius: 16px;
-    padding: 7px 10px;
-    font-size: 11.5px;
-    font-weight: 900;
-    line-height: 1.25;
-    min-width: 124px;
-  }
-  .detect-pill.waiting {
-    background: #fffbeb;
-    border-color: #fde68a;
-    color: #92400e;
-  }
-  .bar-bg {
+  /* กรอบ AR CAMERA ด้านล่าง (สลับลงมาจากด้านบน) */
+  .ar-stage {
+    position: relative;
     width: 100%;
-    height: 10px;
-    background: #e2e8f0;
-    border-radius: 99px;
+    height: 295px;
+    margin: 0 auto 10px;
+    border-radius: 24px;
     overflow: hidden;
-    margin-top: 9px;
+    border: 3.5px solid #2dd4bf;
+    background: #1e293b;
+    box-shadow: 0 12px 26px rgba(15, 118, 110, 0.22);
   }
-  .bar-fill {
-    width: 0%;
+  .ar-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 4;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 99px;
+  }
+  .pose-guide {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 82px;
+    height: 98px;
+    border-radius: 16px;
+    background: rgba(13, 148, 136, 0.34);
+    border: 2px solid rgba(153, 246, 228, 0.9);
+    box-shadow: 0 0 16px rgba(45, 212, 191, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ecfdf5;
+    pointer-events: none;
+  }
+  .pose-guide-lbl {
+    font-size: 10px;
+    font-weight: 900;
+    margin-top: 2px;
+    letter-spacing: 0.4px;
+  }
+  video#cam {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, #14b8a6, #22c55e);
-    transition: width 0.1s;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: none;
+    z-index: 1;
+  }
+  video#cam.active { display: block; }
+  canvas#arCanvas {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
-  .hud {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 10px;
+  /* ส่วนล่างตั้งแต่ START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ */
+  .static-footer-zone {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
-  .hud-box {
-    background: rgba(255, 255, 255, 0.94);
-    border: 2px solid #bae6fd;
-    border-radius: 18px;
-    padding: 8px 6px;
-    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.06);
-  }
-  .hud-top { font-size: 16px; font-weight: 900; color: #0f172a; }
-  .hud-lbl { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 1px; }
-
   .controls {
     display: flex;
     gap: 8px;
@@ -667,6 +676,46 @@
       <button class="mini-btn" onclick="dismiss2Hr()">รับทราบ / รีเซ็ต</button>
     </div>
 
+    <!-- 1. LIVE POSTURE (อยู่ด้านบน) -->
+    <div class="live-card">
+      <div class="live-head">
+        <span>〰️ LIVE POSTURE</span>
+        <span id="zoneHint">รอเริ่มภารกิจ</span>
+      </div>
+      <div class="live-body">
+        <div class="angle-pair">
+          <div>
+            <div class="angle-lbl">Pitch</div>
+            <div id="pitchVal" class="angle-num">0.0°</div>
+          </div>
+          <div class="angle-divider"></div>
+          <div>
+            <div class="angle-lbl">Roll</div>
+            <div id="rollVal" class="angle-num">0.0°</div>
+          </div>
+        </div>
+        <div id="detectPill" class="detect-pill waiting">MPU6050 waiting</div>
+      </div>
+      <div class="bar-bg"><div id="holdBar" class="bar-fill"></div></div>
+    </div>
+
+    <!-- 2. Time / Stars / Score (อยู่ด้านบน) -->
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-top">⏱️ <span id="time">01:00</span></div>
+        <div class="hud-lbl">Time</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-top">⭐ <span id="stars">0 / 5</span></div>
+        <div class="hud-lbl">Stars</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-top">🏆 <span id="score">0</span></div>
+        <div class="hud-lbl">Score</div>
+      </div>
+    </div>
+
+    <!-- 3. การ์ดภารกิจ + คำสั่งท่าทางก่อนเริ่ม (สลับลงมาอยู่ด้านล่าง) -->
     <div class="mission-card">
       <div>
         <span id="missionBadge" class="mission-badge">NOT READY</span>
@@ -698,6 +747,7 @@
       </div>
     </div>
 
+    <!-- 4. กรอบ AR CAMERA (สลับลงมาอยู่ด้านล่าง) -->
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
       <div class="pose-guide">
@@ -712,62 +762,28 @@
       <canvas id="arCanvas" width="460" height="295"></canvas>
     </div>
 
-    <div class="live-card">
-      <div class="live-head">
-        <span>〰️ LIVE POSTURE</span>
-        <span id="zoneHint">รอเริ่มภารกิจ</span>
+    <!-- 5. ตั้งแต่ปุ่ม START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ -->
+    <div class="static-footer-zone">
+      <div class="controls">
+        <button id="btnStart" class="primary-btn" onclick="handleMainAction()">▶ START GAME</button>
+        <button class="exit-btn" onclick="exitGame()">EXIT</button>
       </div>
-      <div class="live-body">
-        <div class="angle-pair">
-          <div>
-            <div class="angle-lbl">Pitch</div>
-            <div id="pitchVal" class="angle-num">0.0°</div>
-          </div>
-          <div class="angle-divider"></div>
-          <div>
-            <div class="angle-lbl">Roll</div>
-            <div id="rollVal" class="angle-num">0.0°</div>
-          </div>
+
+      <div class="haptic-note">📳 Haptic & Buzzer feedback ready</div>
+
+      <div class="sheets-footer">
+        <span>📊</span>
+        <span id="sheetsStatus">Progress ready for Google Sheets</span>
+      </div>
+
+      <div id="benefitsCard" class="benefits-card">
+        <div class="benefits-title">💡 ประโยชน์ที่ได้รับจากการยืดเส้น (ปลดล็อกหลังจบเกม)</div>
+        <div class="benefit-list">
+          <div class="benefit-row"><b>ลดอาการไหล่งุ้มและตึงหน้าอก:</b> การเอนหลังเปิดอกช่วยยืดกล้ามเนื้อที่หดเกร็งจากการนั่งหน้าจอนาน</div>
+          <div class="benefit-row"><b>เพิ่มความยืดหยุ่นลำตัวด้านข้าง:</b> การเอียงซ้าย-ขวาช่วยคลายกล้ามเนื้อสีข้างและแนวกระดูกสันหลัง</div>
+          <div class="benefit-row"><b>ผ่อนคลายหลังส่วนบนและบ่า:</b> การก้มเบา ๆ ในช่วงปลอดภัยช่วยลดความล้าสะสม</div>
+          <div class="benefit-row"><b>รีเซ็ตสมดุลท่านั่ง:</b> ช่วยให้ร่างกายตื่นตัวและกลับสู่สมดุลท่าทางที่ดีขึ้น</div>
         </div>
-        <div id="detectPill" class="detect-pill waiting">MPU6050 waiting</div>
-      </div>
-      <div class="bar-bg"><div id="holdBar" class="bar-fill"></div></div>
-    </div>
-
-    <div class="hud">
-      <div class="hud-box">
-        <div class="hud-top">⏱️ <span id="time">01:00</span></div>
-        <div class="hud-lbl">Time</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-top">⭐ <span id="stars">0 / 5</span></div>
-        <div class="hud-lbl">Stars</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-top">🏆 <span id="score">0</span></div>
-        <div class="hud-lbl">Score</div>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button id="btnStart" class="primary-btn" onclick="handleMainAction()">▶ START GAME</button>
-      <button class="exit-btn" onclick="exitGame()">EXIT</button>
-    </div>
-
-    <div class="haptic-note">📳 Haptic & Buzzer feedback ready</div>
-
-    <div class="sheets-footer">
-      <span>📊</span>
-      <span id="sheetsStatus">Progress ready for Google Sheets</span>
-    </div>
-
-    <div id="benefitsCard" class="benefits-card">
-      <div class="benefits-title">💡 ประโยชน์ที่ได้รับจากการยืดเส้น (ปลดล็อกหลังจบเกม)</div>
-      <div class="benefit-list">
-        <div class="benefit-row"><b>ลดอาการไหล่งุ้มและตึงหน้าอก:</b> การเอนหลังเปิดอกช่วยยืดกล้ามเนื้อที่หดเกร็งจากการนั่งหน้าจอนาน</div>
-        <div class="benefit-row"><b>เพิ่มความยืดหยุ่นลำตัวด้านข้าง:</b> การเอียงซ้าย-ขวาช่วยคลายกล้ามเนื้อสีข้างและแนวกระดูกสันหลัง</div>
-        <div class="benefit-row"><b>ผ่อนคลายหลังส่วนบนและบ่า:</b> การก้มเบา ๆ ในช่วงปลอดภัยช่วยลดความล้าสะสม</div>
-        <div class="benefit-row"><b>รีเซ็ตสมดุลท่านั่ง:</b> ช่วยให้ร่างกายตื่นตัวและกลับสู่สมดุลท่าทางที่ดีขึ้น</div>
       </div>
     </div>
   </div>
@@ -799,9 +815,6 @@
   </div>
 
 <script>
-/* =========================================================
-   1. สุ่มพื้นหลัง 4 ฤดูเคลื่อนไหวอัตโนมัติ (ไม่มีปุ่มเลือก)
-   ========================================================= */
 const sCanvas = document.getElementById("seasonCanvas");
 const sCtx = sCanvas.getContext("2d");
 
@@ -876,9 +889,6 @@ function drawSeasonLoop() {
 initSeasonParticles();
 drawSeasonLoop();
 
-/* =========================================================
-   2. ข้อมูลภารกิจ + ภาพท่าทางและลูกศรทิศทาง
-   ========================================================= */
 const steps = [
   {
     code: "MISSION 01",
