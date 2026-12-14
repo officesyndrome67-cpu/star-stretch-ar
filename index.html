@@ -191,7 +191,7 @@
   .alert-2hr-title { font-size: 16px; font-weight: 900; color: #be123c; margin-bottom: 4px; }
   .alert-2hr-desc { font-size: 13px; color: #475569; margin-bottom: 8px; }
 
-  /* กล่อง LIVE POSTURE ด้านบน */
+  /* LIVE POSTURE ด้านบน */
   .live-card {
     background: rgba(255, 255, 255, 0.95);
     border: 2.5px solid #5eead4;
@@ -260,7 +260,7 @@
     transition: width 0.1s;
   }
 
-  /* แถบ Time / Stars / Score ด้านบน */
+  /* Time / Stars / Score ด้านบน */
   .hud {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -277,7 +277,7 @@
   .hud-top { font-size: 16px; font-weight: 900; color: #0f172a; }
   .hud-lbl { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 1px; }
 
-  /* การ์ด MISSION ด้านล่าง (สลับลงมาจากด้านบน) */
+  /* การ์ดภารกิจ + คำสั่งท่าทางก่อนเริ่ม ด้านล่าง */
   .mission-card {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), #f0fdfa);
     border: 2.5px solid #5eead4;
@@ -389,7 +389,7 @@
     justify-content: flex-end;
   }
 
-  /* กรอบ AR CAMERA ด้านล่าง (สลับลงมาจากด้านบน) */
+  /* กรอบ AR CAMERA ด้านล่าง */
   .ar-stage {
     position: relative;
     width: 100%;
@@ -457,12 +457,6 @@
     display: block;
   }
 
-  /* ส่วนล่างตั้งแต่ START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ */
-  .static-footer-zone {
-    transform: none !important;
-    animation: none !important;
-    transition: none !important;
-  }
   .controls {
     display: flex;
     gap: 8px;
@@ -493,6 +487,13 @@
     font-size: 13px;
     font-weight: 900;
     cursor: pointer;
+  }
+
+  /* ตั้งแต่ START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ */
+  .static-footer-zone {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
   .haptic-note {
     font-size: 12px;
@@ -638,6 +639,7 @@
       <span id="seasonSparkle" style="font-size:24px;">🌸</span>
     </div>
 
+    <!-- ไว้ด้านบนเหมือนเดิม: ESP32 / MPU6050 / Sheets + กล่องตั้งค่า IP / ปุ่มกล้อง AR / ข้อความแจ้งสาเหตุ -->
     <div class="status-row">
       <div class="status-chip">
         <span id="dotEsp" class="status-dot wait"></span>
@@ -676,7 +678,7 @@
       <button class="mini-btn" onclick="dismiss2Hr()">รับทราบ / รีเซ็ต</button>
     </div>
 
-    <!-- 1. LIVE POSTURE (อยู่ด้านบน) -->
+    <!-- LIVE POSTURE ด้านบน -->
     <div class="live-card">
       <div class="live-head">
         <span>〰️ LIVE POSTURE</span>
@@ -699,7 +701,7 @@
       <div class="bar-bg"><div id="holdBar" class="bar-fill"></div></div>
     </div>
 
-    <!-- 2. Time / Stars / Score (อยู่ด้านบน) -->
+    <!-- Time / Stars / Score ด้านบน -->
     <div class="hud">
       <div class="hud-box">
         <div class="hud-top">⏱️ <span id="time">01:00</span></div>
@@ -715,7 +717,7 @@
       </div>
     </div>
 
-    <!-- 3. การ์ดภารกิจ + คำสั่งท่าทางก่อนเริ่ม (สลับลงมาอยู่ด้านล่าง) -->
+    <!-- การ์ดภารกิจ + คำสั่งท่าทางก่อนเริ่ม ด้านล่าง -->
     <div class="mission-card">
       <div>
         <span id="missionBadge" class="mission-badge">NOT READY</span>
@@ -747,7 +749,7 @@
       </div>
     </div>
 
-    <!-- 4. กรอบ AR CAMERA (สลับลงมาอยู่ด้านล่าง) -->
+    <!-- กรอบ AR CAMERA ด้านล่าง -->
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
       <div class="pose-guide">
@@ -762,7 +764,7 @@
       <canvas id="arCanvas" width="460" height="295"></canvas>
     </div>
 
-    <!-- 5. ตั้งแต่ปุ่ม START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ -->
+    <!-- ตั้งแต่ START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ -->
     <div class="static-footer-zone">
       <div class="controls">
         <button id="btnStart" class="primary-btn" onclick="handleMainAction()">▶ START GAME</button>
