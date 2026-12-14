@@ -107,38 +107,6 @@
     box-shadow: 0 4px 10px rgba(15, 118, 110, 0.22);
   }
 
-  .status-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-    margin-bottom: 10px;
-  }
-  .status-chip {
-    background: rgba(255, 255, 255, 0.93);
-    border: 2px solid #99f6e4;
-    border-radius: 16px;
-    padding: 7px 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-size: 11px;
-    line-height: 1.2;
-    text-align: left;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
-  }
-  .status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #10b981;
-    flex-shrink: 0;
-  }
-  .status-dot.wait { background: #f59e0b; }
-  .status-dot.err { background: #ef4444; }
-  .status-name { font-weight: 900; color: #0f172a; }
-  .status-sub { font-weight: 700; color: #64748b; font-size: 10px; }
-
   .utility-box {
     background: rgba(255, 255, 255, 0.9);
     border: 2px solid #bae6fd;
@@ -191,7 +159,6 @@
   .alert-2hr-title { font-size: 16px; font-weight: 900; color: #be123c; margin-bottom: 4px; }
   .alert-2hr-desc { font-size: 13px; color: #475569; margin-bottom: 8px; }
 
-  /* LIVE POSTURE ด้านบน */
   .live-card {
     background: rgba(255, 255, 255, 0.95);
     border: 2.5px solid #5eead4;
@@ -260,7 +227,6 @@
     transition: width 0.1s;
   }
 
-  /* Time / Stars / Score ด้านบน */
   .hud {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -277,7 +243,6 @@
   .hud-top { font-size: 16px; font-weight: 900; color: #0f172a; }
   .hud-lbl { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 1px; }
 
-  /* การ์ดภารกิจ + คำสั่งท่าทางก่อนเริ่ม ด้านล่าง */
   .mission-card {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), #f0fdfa);
     border: 2.5px solid #5eead4;
@@ -389,7 +354,6 @@
     justify-content: flex-end;
   }
 
-  /* กรอบ AR CAMERA ด้านล่าง */
   .ar-stage {
     position: relative;
     width: 100%;
@@ -461,7 +425,7 @@
     display: flex;
     gap: 8px;
     justify-content: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .primary-btn {
     flex: 1;
@@ -489,12 +453,44 @@
     cursor: pointer;
   }
 
-  /* ตั้งแต่ START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ */
+  /* แถบสถานะ ESP32 / MPU6050 / Sheets และส่วนถัดจาก START GAME ตรึงนิ่งไม่ขยับ */
   .static-footer-zone {
     transform: none !important;
     animation: none !important;
     transition: none !important;
   }
+  .status-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .status-chip {
+    background: rgba(255, 255, 255, 0.93);
+    border: 2px solid #99f6e4;
+    border-radius: 16px;
+    padding: 7px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+  .status-dot.wait { background: #f59e0b; }
+  .status-dot.err { background: #ef4444; }
+  .status-name { font-weight: 900; color: #0f172a; }
+  .status-sub { font-weight: 700; color: #64748b; font-size: 10px; }
+
   .haptic-note {
     font-size: 12px;
     font-weight: 800;
@@ -639,31 +635,7 @@
       <span id="seasonSparkle" style="font-size:24px;">🌸</span>
     </div>
 
-    <!-- ไว้ด้านบนเหมือนเดิม: ESP32 / MPU6050 / Sheets + กล่องตั้งค่า IP / ปุ่มกล้อง AR / ข้อความแจ้งสาเหตุ -->
-    <div class="status-row">
-      <div class="status-chip">
-        <span id="dotEsp" class="status-dot wait"></span>
-        <div>
-          <div class="status-name">ESP32</div>
-          <div id="subEsp" class="status-sub">Connecting</div>
-        </div>
-      </div>
-      <div class="status-chip">
-        <span id="dotMpu" class="status-dot wait"></span>
-        <div>
-          <div class="status-name">MPU6050</div>
-          <div id="subMpu" class="status-sub">MPU6050 waiting</div>
-        </div>
-      </div>
-      <div class="status-chip">
-        <span class="status-dot"></span>
-        <div>
-          <div class="status-name">Sheets</div>
-          <div id="subSheets" class="status-sub">Ready</div>
-        </div>
-      </div>
-    </div>
-
+    <!-- กล่องตั้งค่า IP / ปุ่มกล้อง AR / ข้อความแจ้งสาเหตุ ไว้ด้านบนเหมือนเดิม -->
     <div class="utility-box">
       <span>🌐 IP:</span>
       <input id="espIp" type="text" value="10.11.70.130">
@@ -764,11 +736,36 @@
       <canvas id="arCanvas" width="460" height="295"></canvas>
     </div>
 
-    <!-- ตั้งแต่ START GAME / EXIT ลงไป ตรึงนิ่งไม่ขยับ -->
+    <!-- ปุ่ม START GAME / EXIT -->
+    <div class="controls">
+      <button id="btnStart" class="primary-btn" onclick="handleMainAction()">▶ START GAME</button>
+      <button class="exit-btn" onclick="exitGame()">EXIT</button>
+    </div>
+
+    <!-- แถบสถานะ ESP32 / MPU6050 / Sheets และส่วนถัดจาก START GAME ตรึงนิ่งไม่ขยับ -->
     <div class="static-footer-zone">
-      <div class="controls">
-        <button id="btnStart" class="primary-btn" onclick="handleMainAction()">▶ START GAME</button>
-        <button class="exit-btn" onclick="exitGame()">EXIT</button>
+      <div class="status-row">
+        <div class="status-chip">
+          <span id="dotEsp" class="status-dot wait"></span>
+          <div>
+            <div class="status-name">ESP32</div>
+            <div id="subEsp" class="status-sub">Connecting</div>
+          </div>
+        </div>
+        <div class="status-chip">
+          <span id="dotMpu" class="status-dot wait"></span>
+          <div>
+            <div class="status-name">MPU6050</div>
+            <div id="subMpu" class="status-sub">MPU6050 waiting</div>
+          </div>
+        </div>
+        <div class="status-chip">
+          <span class="status-dot"></span>
+          <div>
+            <div class="status-name">Sheets</div>
+            <div id="subSheets" class="status-sub">Ready</div>
+          </div>
+        </div>
       </div>
 
       <div class="haptic-note">📳 Haptic & Buzzer feedback ready</div>
