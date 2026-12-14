@@ -8,56 +8,16 @@
   :root {
     --bg-top: #99f6e4;
     --bg-mid: #e0f2fe;
-    --bg-bot: #fce7f3;
-    --teal-main: #0f766e;
-    --teal-bright: #14b8a6;
-    --teal-soft: #f0fdfa;
-    --border-soft: #99f6e4;
-    --ink: #0f172a;
-    --muted: #475569;
-  }
-
-  body.season-spring {
-    --bg-top: #99f6e4;
-    --bg-mid: #e0f2fe;
-    --bg-bot: #fce7f3;
-    --teal-main: #0f766e;
-    --teal-bright: #14b8a6;
-    --teal-soft: #f0fdfa;
-    --border-soft: #99f6e4;
-  }
-  body.season-summer {
-    --bg-top: #7dd3fc;
-    --bg-mid: #ccfbf1;
-    --bg-bot: #fef9c3;
-    --teal-main: #0369a1;
-    --teal-bright: #0ea5e9;
-    --teal-soft: #f0f9ff;
-    --border-soft: #7dd3fc;
-  }
-  body.season-autumn {
-    --bg-top: #fde68a;
-    --bg-mid: #ffedd5;
-    --bg-bot: #fee2e2;
-    --teal-main: #b45309;
-    --teal-bright: #f59e0b;
-    --teal-soft: #fffbeb;
-    --border-soft: #fcd34d;
-  }
-  body.season-winter {
-    --bg-top: #bae6fd;
-    --bg-mid: #e0f2fe;
     --bg-bot: #ccfbf1;
-    --teal-main: #075985;
-    --teal-bright: #0284c7;
-    --teal-soft: #f0f9ff;
-    --border-soft: #93c5fd;
+    --teal-main: #0f766e;
+    --teal-bright: #14b8a6;
+    --ink: #0f172a;
   }
 
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+    background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
     color: var(--ink);
     margin: 0;
     padding: 14px 12px 44px;
@@ -66,7 +26,8 @@
     overflow-x: hidden;
   }
 
-  canvas#seasonCanvas {
+  /* พื้นหลังกายภาพบำบัดแบบเคลื่อนไหวได้ */
+  canvas#physioCanvas {
     position: fixed;
     inset: 0;
     width: 100vw;
@@ -82,7 +43,6 @@
     margin: 0 auto;
   }
 
-  /* ส่วนหัวสไตล์ต้นแบบ */
   .hero-header {
     display: flex;
     align-items: center;
@@ -97,7 +57,7 @@
     font-weight: 900;
     letter-spacing: 0.4px;
     color: var(--teal-main);
-    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.92);
     line-height: 1.05;
   }
   .hero-pill {
@@ -113,7 +73,6 @@
     box-shadow: 0 4px 10px rgba(15, 118, 110, 0.22);
   }
 
-  /* แถบ 3 สถานะ (ESP32 / MPU6050 / Sheets) */
   .status-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -121,8 +80,8 @@
     margin-bottom: 10px;
   }
   .status-chip {
-    background: rgba(255, 255, 255, 0.92);
-    border: 2px solid #a7f3d0;
+    background: rgba(255, 255, 255, 0.93);
+    border: 2px solid #99f6e4;
     border-radius: 16px;
     padding: 7px 6px;
     display: flex;
@@ -142,29 +101,26 @@
     flex-shrink: 0;
   }
   .status-dot.wait { background: #f59e0b; }
+  .status-dot.err { background: #ef4444; }
   .status-name { font-weight: 900; color: #0f172a; }
   .status-sub { font-weight: 700; color: #64748b; font-size: 10px; }
 
-  /* แถบตั้งค่า IP + กล้อง + 4 ฤดู */
   .utility-box {
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.9);
     border: 2px solid #bae6fd;
     border-radius: 20px;
     padding: 8px 10px;
     margin-bottom: 10px;
-    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.08);
-  }
-  .utility-top {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     justify-content: center;
     align-items: center;
-    margin-bottom: 7px;
     font-size: 12px;
     font-weight: 800;
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.08);
   }
-  .utility-top input {
+  .utility-box input {
     width: 128px;
     padding: 5px 8px;
     border-radius: 10px;
@@ -188,29 +144,7 @@
     background: linear-gradient(135deg, var(--teal-bright), var(--teal-main));
     color: #fff;
   }
-  .season-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-  }
-  .season-chip {
-    background: #f8fafc;
-    border: 1.5px solid #cbd5e1;
-    color: #334155;
-    border-radius: 99px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .season-chip.selected {
-    background: linear-gradient(135deg, var(--teal-bright), var(--teal-main));
-    border-color: var(--teal-main);
-    color: #fff;
-  }
 
-  /* แจ้งเตือนนั่งเกิน 2 ชม. */
   .alert-2hr {
     display: none;
     background: linear-gradient(135deg, #ffe4e6, #fef3c7);
@@ -223,10 +157,9 @@
   .alert-2hr-title { font-size: 16px; font-weight: 900; color: #be123c; margin-bottom: 4px; }
   .alert-2hr-desc { font-size: 13px; color: #475569; margin-bottom: 8px; }
 
-  /* การ์ดภารกิจ (MISSION 01-04) */
   .mission-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), #ecfdf5);
-    border: 2.5px solid #6ee7b7;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), #f0fdfa);
+    border: 2.5px solid #5eead4;
     border-radius: 22px;
     padding: 10px 14px;
     margin-bottom: 10px;
@@ -239,7 +172,7 @@
   }
   .mission-badge {
     display: inline-block;
-    background: var(--teal-main);
+    background: #64748b;
     color: #fff;
     font-size: 10.5px;
     font-weight: 900;
@@ -247,6 +180,12 @@
     padding: 3px 9px;
     border-radius: 99px;
     margin-bottom: 3px;
+  }
+  .mission-badge.ready {
+    background: #059669;
+  }
+  .mission-badge.active {
+    background: var(--teal-main);
   }
   .mission-title {
     font-size: 17px;
@@ -268,7 +207,6 @@
     margin-bottom: 4px;
   }
 
-  /* กรอบ AR CAMERA */
   .ar-stage {
     position: relative;
     width: 100%;
@@ -291,7 +229,6 @@
     font-weight: 800;
     padding: 5px 10px;
     border-radius: 99px;
-    backdrop-filter: blur(4px);
   }
   .pose-guide {
     position: absolute;
@@ -299,11 +236,11 @@
     top: 50%;
     transform: translateY(-50%);
     z-index: 4;
-    width: 78px;
-    height: 92px;
+    width: 82px;
+    height: 98px;
     border-radius: 16px;
-    background: rgba(13, 148, 136, 0.28);
-    border: 2px solid rgba(153, 246, 228, 0.85);
+    background: rgba(13, 148, 136, 0.34);
+    border: 2px solid rgba(153, 246, 228, 0.9);
     box-shadow: 0 0 16px rgba(45, 212, 191, 0.45);
     display: flex;
     flex-direction: column;
@@ -313,10 +250,10 @@
     pointer-events: none;
   }
   .pose-guide-lbl {
-    font-size: 9.5px;
-    font-weight: 800;
+    font-size: 10px;
+    font-weight: 900;
     margin-top: 2px;
-    opacity: 0.95;
+    letter-spacing: 0.4px;
   }
   video#cam {
     position: absolute;
@@ -337,7 +274,72 @@
     display: block;
   }
 
-  /* กล่อง LIVE POSTURE */
+  /* การ์ดแนะนำท่าทางก่อนเริ่มภารกิจ (ไม่นับรวมในเวลาจับ) */
+  .prep-card {
+    display: none;
+    background: linear-gradient(135deg, #f0fdfa, #ffffff);
+    border: 2.5px solid #2dd4bf;
+    border-radius: 22px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 10px 22px rgba(15, 118, 110, 0.14);
+    text-align: left;
+  }
+  .prep-card.show { display: block; }
+  .prep-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .prep-visual {
+    width: 76px;
+    height: 76px;
+    border-radius: 18px;
+    background: #ccfbf1;
+    border: 2px solid #5eead4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #0f766e;
+  }
+  .prep-arrow {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .prep-info { flex: 1; }
+  .prep-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-bottom: 3px;
+  }
+  .prep-heading {
+    font-size: 15px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .prep-desc {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  .prep-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
   .live-card {
     background: rgba(255, 255, 255, 0.94);
     border: 2px solid #99f6e4;
@@ -354,7 +356,6 @@
     font-size: 11.5px;
     font-weight: 900;
     color: var(--teal-main);
-    letter-spacing: 0.5px;
   }
   .live-body {
     display: flex;
@@ -385,12 +386,12 @@
     font-size: 11.5px;
     font-weight: 900;
     line-height: 1.25;
-    min-width: 116px;
+    min-width: 124px;
   }
   .detect-pill.waiting {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-    color: #475569;
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
   }
   .bar-bg {
     width: 100%;
@@ -407,7 +408,6 @@
     transition: width 0.1s;
   }
 
-  /* แถบ Time / Stars / Score */
   .hud {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -424,7 +424,6 @@
   .hud-top { font-size: 16px; font-weight: 900; color: #0f172a; }
   .hud-lbl { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 1px; }
 
-  /* ปุ่มหลัก */
   .controls {
     display: flex;
     gap: 8px;
@@ -440,7 +439,6 @@
     border-radius: 99px;
     font-size: 15px;
     font-weight: 900;
-    letter-spacing: 0.4px;
     cursor: pointer;
     box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
   }
@@ -476,7 +474,6 @@
     gap: 8px;
   }
 
-  /* การ์ดประโยชน์ของการเล่น: ซ่อนไว้ขณะเล่น จะขึ้นให้เลื่อนอ่านได้เมื่อจบเกมแล้ว */
   .benefits-card {
     display: none;
     margin-top: 16px;
@@ -495,10 +492,7 @@
     margin-bottom: 10px;
     text-align: center;
   }
-  .benefit-list {
-    display: grid;
-    gap: 8px;
-  }
+  .benefit-list { display: grid; gap: 8px; }
   .benefit-row {
     background: #f0fdfa;
     border: 1.5px solid #ccfbf1;
@@ -510,7 +504,6 @@
   }
   .benefit-row b { color: #0f172a; }
 
-  /* ป๊อปอัปตอนจบเกม */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -589,25 +582,24 @@
   }
 </style>
 </head>
-<body class="season-spring">
-  <canvas id="seasonCanvas"></canvas>
+<body>
+  <canvas id="physioCanvas"></canvas>
 
   <div class="app-shell">
-    <!-- ส่วนหัว AR STAR STRETCH -->
     <div class="hero-header">
       <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
         <circle cx="24" cy="10" r="5" fill="#0f766e"/>
         <path d="M24 16C20 22 18 28 17 37M24 18L34 12M24 20L14 16" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="25" cy="30" rx="15" ry="5" transform="rotate(-14 25 30)" stroke="#facc15" stroke-width="3"/>
+        <ellipse cx="25" cy="30" rx="15" ry="5" transform="rotate(-14 25 30)" stroke="#14b8a6" stroke-width="3"/>
       </svg>
       <div class="hero-title-wrap">
         <h1 class="hero-title">AR STAR STRETCH</h1>
         <span class="hero-pill">1-MINUTE POSTURE GAME</span>
       </div>
-      <span style="font-size:24px;">✨</span>
+      <span style="font-size:24px;">🩺</span>
     </div>
 
-    <!-- ชิปสถานะ ESP32 / MPU6050 / Sheets -->
+    <!-- สถานะ ESP32 / MPU6050 / Sheets -->
     <div class="status-row">
       <div class="status-chip">
         <span id="dotEsp" class="status-dot wait"></span>
@@ -620,7 +612,7 @@
         <span id="dotMpu" class="status-dot wait"></span>
         <div>
           <div class="status-name">MPU6050</div>
-          <div id="subMpu" class="status-sub">Sensor</div>
+          <div id="subMpu" class="status-sub">MPU6050 waiting</div>
         </div>
       </div>
       <div class="status-chip">
@@ -632,57 +624,67 @@
       </div>
     </div>
 
-    <!-- แถบตั้งค่า IP + กล้อง + ฤดูกาลเคลื่อนไหว -->
     <div class="utility-box">
-      <div class="utility-top">
-        <span>🌐 IP:</span>
-        <input id="espIp" type="text" value="10.11.70.130">
-        <button id="btnCam" class="mini-btn" onclick="toggleCamera()">📷 กล้อง AR</button>
-      </div>
-      <div class="season-bar">
-        <button id="chip-spring" class="season-chip selected" onclick="setSeason('spring')">🌸 ใบไม้ผลิ</button>
-        <button id="chip-summer" class="season-chip" onclick="setSeason('summer')">☀️ ฤดูร้อน</button>
-        <button id="chip-autumn" class="season-chip" onclick="setSeason('autumn')">🍂 ใบไม้ร่วง</button>
-        <button id="chip-winter" class="season-chip" onclick="setSeason('winter')">❄️ ฤดูหนาว</button>
-      </div>
+      <span>🌐 IP:</span>
+      <input id="espIp" type="text" value="10.11.70.130">
+      <button id="btnCam" class="mini-btn" onclick="toggleCamera()">📷 กล้อง AR</button>
+      <span id="reasonText" style="width:100%;font-size:11px;color:#be123c;"></span>
     </div>
 
-    <!-- แจ้งเตือนนั่งเกิน 2 ชม. -->
     <div id="alert2Hr" class="alert-2hr">
       <div class="alert-2hr-title">⏰ นั่งต่อเนื่องเกิน 2 ชั่วโมงแล้ว!</div>
       <div id="sitDesc" class="alert-2hr-desc">ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีเพื่อคลายกล้ามเนื้อกันน้า</div>
-      <button class="primary-btn" onclick="startGame()">เริ่มเกมยืดเส้นทันที</button>
+      <button class="primary-btn" onclick="openPoseBriefing()">เริ่มเกมยืดเส้นทันที</button>
       <button class="mini-btn" onclick="dismiss2Hr()">รับทราบ / รีเซ็ต</button>
     </div>
 
-    <!-- การ์ด MISSION -->
+    <!-- การ์ด MISSION: แสดง READY เมื่อระบบพร้อมจริงทุกส่วน -->
     <div class="mission-card">
       <div>
-        <span id="missionBadge" class="mission-badge">READY</span>
-        <div id="mission" class="mission-title">กด START GAME เพื่อเริ่ม</div>
-        <div id="missionSub" class="mission-sub">เก็บดาวครบ 5 ดวงใน 60 วินาที (นั่งสะสม: <span id="sitMinText">0</span> นาที)</div>
+        <span id="missionBadge" class="mission-badge">NOT READY</span>
+        <div id="mission" class="mission-title">รอระบบพร้อม (ESP32 + MPU6050)</div>
+        <div id="missionSub" class="mission-sub">นั่งสะสม: <span id="sitMinText">0</span> นาที</div>
       </div>
       <span style="font-size:30px;">🎯</span>
     </div>
 
     <div id="warn" class="warn"></div>
 
-    <!-- กรอบ AR CAMERA -->
+    <!-- การ์ดคำสั่งท่าทางก่อนเริ่มภารกิจ (ไม่รวมในเวลาที่จับ 60 วินาที) -->
+    <div id="prepCard" class="prep-card">
+      <div class="prep-top">
+        <div id="prepVisual" class="prep-visual">
+          <div id="prepArrow" class="prep-arrow">↑</div>
+          <svg id="prepSvg" width="38" height="38" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="8" r="3.5" fill="#0f766e"/>
+            <path d="M18 12V27M18 15L26 11M18 15L10 11" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="prep-info">
+          <span class="prep-tag">⏸ พักนับเวลา • ดูท่าก่อนเริ่มภารกิจ</span>
+          <div id="prepTitle" class="prep-heading">ท่าที่ต้องทำ</div>
+          <div id="prepDesc" class="prep-desc">ทำตามลูกศรและภาพตัวอย่าง เมื่อพร้อมแล้วกดเริ่มจับเวลา 60 วินาที</div>
+        </div>
+      </div>
+      <div class="prep-actions">
+        <button id="btnBeginTimer" class="primary-btn" onclick="confirmStartTimer()">▶ เริ่มจับเวลา 60 วิ</button>
+      </div>
+    </div>
+
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
       <div class="pose-guide">
-        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-          <circle cx="15" cy="8" r="3.5" fill="#ecfdf5"/>
-          <path d="M16 12C18 17 20 21 21 27M17 14L25 11M16 16L10 20" stroke="#ecfdf5" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M8 10C10 7 13 6 16 6" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
+        <div id="guideArrow" style="font-size:15px;font-weight:900;line-height:1;">↑</div>
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="8" r="3.5" fill="#ecfdf5"/>
+          <path d="M18 12V28M18 15L26 11M18 15L10 11" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round"/>
         </svg>
-        <span id="guideText" class="pose-guide-lbl">STRETCH</span>
+        <span id="guideText" class="pose-guide-lbl">GUIDE</span>
       </div>
       <video id="cam" autoplay playsinline muted></video>
       <canvas id="arCanvas" width="460" height="295"></canvas>
     </div>
 
-    <!-- กล่อง LIVE POSTURE -->
     <div class="live-card">
       <div class="live-head">
         <span>〰️ LIVE POSTURE</span>
@@ -700,12 +702,11 @@
             <div id="rollVal" class="angle-num">0.0°</div>
           </div>
         </div>
-        <div id="detectPill" class="detect-pill waiting">⏳ Ready to move</div>
+        <div id="detectPill" class="detect-pill waiting">MPU6050 waiting</div>
       </div>
       <div class="bar-bg"><div id="holdBar" class="bar-fill"></div></div>
     </div>
 
-    <!-- แถบ Time / Stars / Score -->
     <div class="hud">
       <div class="hud-box">
         <div class="hud-top">⏱️ <span id="time">01:00</span></div>
@@ -721,7 +722,6 @@
       </div>
     </div>
 
-    <!-- ปุ่มหลัก -->
     <div class="controls">
       <button id="btnStart" class="primary-btn" onclick="handleMainAction()">▶ START GAME</button>
       <button class="exit-btn" onclick="exitGame()">EXIT</button>
@@ -734,7 +734,6 @@
       <span id="sheetsStatus">Progress ready for Google Sheets</span>
     </div>
 
-    <!-- ส่วนประโยชน์ของการเล่น: จะปลดล็อกให้เลื่อนดูได้เมื่อจบเกมแล้วเท่านั้น -->
     <div id="benefitsCard" class="benefits-card">
       <div class="benefits-title">💡 ประโยชน์ที่ได้รับจากการยืดเส้น (ปลดล็อกหลังจบเกม)</div>
       <div class="benefit-list">
@@ -746,7 +745,6 @@
     </div>
   </div>
 
-  <!-- ป๊อปอัปตอนจบเกม -->
   <div id="resultModal" class="modal-backdrop">
     <div id="modalCard" class="modal-card win">
       <div id="modalEmoji" class="modal-emoji">🎉</div>
@@ -762,7 +760,7 @@
           <div class="modal-stat-lbl">⭐ Stars</div>
         </div>
       </div>
-      <div id="modalSaveText" class="modal-save">กำลังบันทึกคะแนน...</div>
+      <div id="modalSaveText" class="modal-save">กำลังบันทึกคะแนนลง Google Sheets...</div>
       <div class="modal-benefit-preview">
         💡 เลื่อนหน้าจอด้านล่างเพื่ออ่านประโยชน์ของการยืดเส้นทั้ง 4 ด้านได้เลยค่ะ
       </div>
@@ -774,96 +772,109 @@
   </div>
 
 <script>
-const sCanvas = document.getElementById("seasonCanvas");
-const sCtx = sCanvas.getContext("2d");
-let currentSeason = "spring";
-let seasonItems = [];
-const SEASON_GLYPHS = { spring: "🌸", summer: "☀️", autumn: "🍂", winter: "❄️" };
+/* =========================================================
+   1. พื้นหลังกายภาพบำบัดแบบเคลื่อนไหวได้ (Physio Wave & Posture Grid)
+   ========================================================= */
+const pCanvas = document.getElementById("physioCanvas");
+const pCtx = pCanvas.getContext("2d");
 
-function resizeSeasonCanvas() {
-  sCanvas.width = window.innerWidth;
-  sCanvas.height = window.innerHeight;
+function resizePhysioCanvas() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
 }
-window.addEventListener("resize", resizeSeasonCanvas);
-resizeSeasonCanvas();
+window.addEventListener("resize", resizePhysioCanvas);
+resizePhysioCanvas();
 
-function createSeasonItem(randomY = true) {
-  const w = sCanvas.width || window.innerWidth;
-  const h = sCanvas.height || window.innerHeight;
-  const isSummer = (currentSeason === "summer");
-  return {
-    x: Math.random() * w,
-    y: randomY ? Math.random() * h : (isSummer ? h + 30 : -30),
-    fontSize: 18 + Math.random() * 13,
-    speedY: isSummer ? -(0.8 + Math.random() * 1.2) : (1.0 + Math.random() * 1.7),
-    speedX: (Math.random() - 0.5) * 1.3,
-    angle: Math.random() * Math.PI * 2,
-    spin: (Math.random() - 0.5) * 0.04,
-    sway: Math.random() * 100
-  };
-}
+function drawPhysioLoop() {
+  const w = pCanvas.width;
+  const h = pCanvas.height;
+  pCtx.clearRect(0, 0, w, h);
 
-function initSeasonParticles() {
-  seasonItems = [];
-  for (let i = 0; i < 24; i++) seasonItems.push(createSeasonItem(true));
-}
+  const t = performance.now() * 0.0014;
 
-function setSeason(season) {
-  currentSeason = season;
-  document.body.className = `season-${season}`;
-  ["spring", "summer", "autumn", "winter"].forEach(s => {
-    const el = document.getElementById(`chip-${s}`);
-    if (el) el.classList.toggle("selected", s === season);
-  });
-  initSeasonParticles();
-}
-
-function drawSeasonLoop() {
-  const w = sCanvas.width;
-  const h = sCanvas.height;
-  sCtx.clearRect(0, 0, w, h);
-  const t = performance.now() * 0.0018;
-  const glyph = SEASON_GLYPHS[currentSeason] || "🌸";
-
-  for (let i = 0; i < seasonItems.length; i++) {
-    const p = seasonItems[i];
-    p.y += p.speedY;
-    p.x += p.speedX + Math.sin(t + p.sway) * 0.85;
-    p.angle += p.spin;
-    if (currentSeason === "summer") {
-      if (p.y < -40) seasonItems[i] = createSeasonItem(false);
-    } else {
-      if (p.y > h + 40) seasonItems[i] = createSeasonItem(false);
+  // เส้นคลื่นชีวกลศาสตร์/แนวกระดูกสันหลังแบบนุ่มนวล
+  for (let i = 0; i < 3; i++) {
+    pCtx.beginPath();
+    const baseY = h * (0.28 + i * 0.24);
+    for (let x = 0; x <= w; x += 18) {
+      const y = baseY + Math.sin(x * 0.01 + t * (1 + i * 0.25) + i) * 18;
+      if (x === 0) pCtx.moveTo(x, y);
+      else pCtx.lineTo(x, y);
     }
-    if (p.x < -40) p.x = w + 30;
-    if (p.x > w + 40) p.x = -30;
-
-    sCtx.save();
-    sCtx.translate(p.x, p.y);
-    sCtx.rotate(p.angle);
-    sCtx.globalAlpha = 0.68;
-    sCtx.font = `${Math.round(p.fontSize)}px sans-serif`;
-    sCtx.textAlign = "center";
-    sCtx.textBaseline = "middle";
-    sCtx.fillText(glyph, 0, 0);
-    sCtx.restore();
+    pCtx.strokeStyle = i === 1 ? "rgba(20, 184, 166, 0.22)" : "rgba(14, 165, 233, 0.16)";
+    pCtx.lineWidth = 2.5;
+    pCtx.stroke();
   }
-  requestAnimationFrame(drawSeasonLoop);
-}
-initSeasonParticles();
-drawSeasonLoop();
 
+  // วงแหวนชีพจรฟื้นฟูท่าทางที่ขยายตัวช้า ๆ
+  const pulseR = 26 + ((t * 18) % 44);
+  const pulseAlpha = Math.max(0, 0.35 - ((t * 18) % 44) / 120);
+  pCtx.beginPath();
+  pCtx.arc(w * 0.15, h * 0.22, pulseR, 0, Math.PI * 2);
+  pCtx.strokeStyle = `rgba(15, 118, 110, ${pulseAlpha})`;
+  pCtx.lineWidth = 2;
+  pCtx.stroke();
+
+  requestAnimationFrame(drawPhysioLoop);
+}
+drawPhysioLoop();
+
+/* =========================================================
+   2. ข้อมูลภารกิจ + ภาพท่าทางและลูกศรทิศทาง
+   ========================================================= */
 const steps = [
-  { code: "MISSION 01", name: "BACK STRETCH", sub: "เอนหลังแตะดาวบนหัว (15°–25°)", axis: "extend",  min: 15, max: 25, hold: 3.0, sx: 255, sy: 55,  guide: "EXTEND" },
-  { code: "MISSION 02", name: "SIDE STRETCH L", sub: "เอียงซ้ายแตะดาวฝั่งซ้าย (20°–30°)", axis: "left",    min: 20, max: 30, hold: 3.0, sx: 115, sy: 150, guide: "LEFT" },
-  { code: "MISSION 02B", name: "SIDE STRETCH R", sub: "เอียงขวาแตะดาวฝั่งขวา (20°–30°)", axis: "right",   min: 20, max: 30, hold: 3.0, sx: 375, sy: 150, guide: "RIGHT" },
-  { code: "MISSION 03", name: "GENTLE FLEX", sub: "ก้มเบา ๆ แตะดาวด้านล่าง (15°–20°)", axis: "flex",    min: 15, max: 20, hold: 2.0, sx: 255, sy: 245, guide: "FLEX" },
-  { code: "MISSION 04", name: "CENTER RESET", sub: "ยืนตัวตรงกลางรับดาวสุดท้าย (0° ± 5°)", axis: "neutral", min: 0,  max: 5,  hold: 2.0, sx: 255, sy: 155, guide: "CENTER" }
+  {
+    code: "MISSION 01",
+    name: "BACK STRETCH",
+    sub: "เอนหลังแตะดาวบนหัว (15°–25°)",
+    prepTitle: "เอนลำตัวไปด้านหลังเปิดอก (15°–25°)",
+    prepDesc: "นั่งตัวตรงแล้วเอนลำตัวไปด้านหลังเบา ๆ ตามลูกศรขึ้น ค้างท่าไว้ให้นิ่ง",
+    arrow: "↑",
+    axis: "extend", min: 15, max: 25, hold: 3.0, sx: 255, sy: 55, guide: "BACK"
+  },
+  {
+    code: "MISSION 02",
+    name: "SIDE STRETCH L",
+    sub: "เอียงซ้ายแตะดาวฝั่งซ้าย (20°–30°)",
+    prepTitle: "เอียงลำตัวไปทางซ้าย (20°–30°)",
+    prepDesc: "เอียงลำตัวไปด้านซ้ายตามลูกศรเพื่อยืดกล้ามเนื้อสีข้าง ค้างท่าไว้ให้นิ่ง",
+    arrow: "←",
+    axis: "left", min: 20, max: 30, hold: 3.0, sx: 115, sy: 150, guide: "LEFT"
+  },
+  {
+    code: "MISSION 02B",
+    name: "SIDE STRETCH R",
+    sub: "เอียงขวาแตะดาวฝั่งขวา (20°–30°)",
+    prepTitle: "เอียงลำตัวไปทางขวา (20°–30°)",
+    prepDesc: "เอียงลำตัวไปด้านขวาตามลูกศรเพื่อยืดกล้ามเนื้อสีข้าง ค้างท่าไว้ให้นิ่ง",
+    arrow: "→",
+    axis: "right", min: 20, max: 30, hold: 3.0, sx: 375, sy: 150, guide: "RIGHT"
+  },
+  {
+    code: "MISSION 03",
+    name: "GENTLE FLEX",
+    sub: "ก้มเบา ๆ แตะดาวด้านล่าง (15°–20°)",
+    prepTitle: "ก้มลำตัวลงเบา ๆ (15°–20°)",
+    prepDesc: "ก้มตัวลงช้า ๆ ตามลูกศรลง ห้ามก้มลึกเกิน 25° ค้างท่าไว้ให้นิ่ง",
+    arrow: "↓",
+    axis: "flex", min: 15, max: 20, hold: 2.0, sx: 255, sy: 245, guide: "FLEX"
+  },
+  {
+    code: "MISSION 04",
+    name: "CENTER RESET",
+    sub: "กลับมานั่งตัวตรงกลาง (0° ± 5°)",
+    prepTitle: "กลับมานั่งตัวตรงสมดุล (0° ± 5°)",
+    prepDesc: "ผ่อนคลายและดึงลำตัวกลับมาตั้งตรงกลางเพื่อรับดาวสุดท้าย",
+    arrow: "◎",
+    axis: "neutral", min: 0, max: 5, hold: 2.0, sx: 255, sy: 155, guide: "CENTER"
+  }
 ];
 
 let camStream = null, camOn = false;
-let playing = false, paused = false, stepIdx = 0, timeLeft = 60, holdSec = 0, score = 0, lastTs = 0;
+let playing = false, paused = false, inBriefing = false;
+let stepIdx = 0, timeLeft = 60, holdSec = 0, score = 0, lastTs = 0;
 let dPitch = 0, dRoll = 0, signP = -1, signR = -1, sitMin = 0;
+let espConnected = false, mpuReady = false, lastSensorMs = 0;
 let gamePoll = null, clockPoll = null, idlePoll = null;
 let particles = [];
 
@@ -928,26 +939,36 @@ function closeModal() {
 
 function closeModalAndRestart() {
   closeModal();
-  startGame();
+  openPoseBriefing();
 }
 
-function handleMainAction() {
-  if (!playing) {
-    startGame();
-  } else {
-    paused = !paused;
-    const btn = document.getElementById("btnStart");
-    btn.innerText = paused ? "▶ RESUME GAME" : "⏸ PAUSE GAME";
-    btn.classList.toggle("playing", !paused);
-    if (!paused) lastTs = performance.now();
-  }
-}
-
-function startGame() {
+/* แสดงคำสั่งท่าทาง + ภาพตัวอย่าง + ลูกศรทิศทาง ก่อนเริ่มจับเวลา (ไม่นับรวมในเวลาจับ) */
+function openPoseBriefing() {
   closeModal();
   document.getElementById("benefitsCard").classList.remove("unlocked");
   document.getElementById("alert2Hr").classList.remove("show");
 
+  playing = false;
+  paused = false;
+  inBriefing = true;
+  clearInterval(gamePoll); clearInterval(clockPoll);
+
+  const first = steps[0];
+  document.getElementById("prepArrow").innerText = first.arrow;
+  document.getElementById("prepTitle").innerText = first.prepTitle;
+  document.getElementById("prepDesc").innerText = first.prepDesc;
+  document.getElementById("guideArrow").innerText = first.arrow;
+  document.getElementById("guideText").innerText = first.guide;
+  document.getElementById("prepCard").classList.add("show");
+
+  const btn = document.getElementById("btnStart");
+  btn.innerText = "▶ เริ่มจับเวลา 60 วิ";
+  btn.classList.remove("playing");
+}
+
+function confirmStartTimer() {
+  document.getElementById("prepCard").classList.remove("show");
+  inBriefing = false;
   playing = true;
   paused = false;
   stepIdx = 0;
@@ -966,78 +987,153 @@ function startGame() {
   document.getElementById("score").innerText = "0";
   document.getElementById("holdBar").style.width = "0%";
   document.getElementById("warn").innerText = "";
-  applyMissionHeader(steps[0]);
+  applyMissionHeader(steps[0], true);
 
   fetch(`${getBaseUrl()}/api/game/mode?active=1`).catch(() => {});
   clearInterval(gamePoll); clearInterval(clockPoll);
   gamePoll = setInterval(() => pollESP(true), 150);
   clockPoll = setInterval(() => {
-    if (!playing || paused) return;
+    if (!playing || paused || inBriefing) return;
     timeLeft--;
     document.getElementById("time").innerText = formatClock(timeLeft);
     if (timeLeft <= 0) finishGame(false);
   }, 1000);
 }
 
+function handleMainAction() {
+  if (!playing && !inBriefing) {
+    openPoseBriefing();
+  } else if (inBriefing) {
+    confirmStartTimer();
+  } else {
+    paused = !paused;
+    const btn = document.getElementById("btnStart");
+    btn.innerText = paused ? "▶ RESUME GAME" : "⏸ PAUSE GAME";
+    btn.classList.toggle("playing", !paused);
+    if (!paused) lastTs = performance.now();
+  }
+}
+
 function exitGame() {
   playing = false;
   paused = false;
+  inBriefing = false;
+  document.getElementById("prepCard").classList.remove("show");
   clearInterval(gamePoll); clearInterval(clockPoll);
   const btn = document.getElementById("btnStart");
   btn.innerText = "▶ START GAME";
   btn.classList.remove("playing");
-  document.getElementById("missionBadge").innerText = "STANDBY";
-  document.getElementById("mission").innerText = "POSTURE MONITOR";
-  document.getElementById("missionSub").innerHTML = `กลับสู่โหมดตรวจจับปกติ (นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที)`;
-  document.getElementById("zoneHint").innerText = "รอเริ่มภารกิจ";
-  const pill = document.getElementById("detectPill");
-  pill.className = "detect-pill waiting";
-  pill.innerText = "⏳ Ready to move";
+  updateSystemStatusUI();
   fetch(`${getBaseUrl()}/api/game/mode?active=0`).catch(() => {});
 }
 
-function applyMissionHeader(st) {
-  document.getElementById("missionBadge").innerText = st.code;
+function applyMissionHeader(st, isActiveMode) {
+  const badge = document.getElementById("missionBadge");
+  if (isActiveMode) {
+    badge.className = "mission-badge active";
+    badge.innerText = st.code;
+  } else {
+    const allReady = espConnected && mpuReady;
+    badge.className = allReady ? "mission-badge ready" : "mission-badge";
+    badge.innerText = allReady ? "READY" : "NOT READY";
+  }
   document.getElementById("mission").innerText = st.name;
   document.getElementById("missionSub").innerHTML = `${st.sub} • นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที`;
+  document.getElementById("guideArrow").innerText = st.arrow;
   document.getElementById("guideText").innerText = st.guide;
 }
 
-function setConnectionStatus(ok) {
-  document.getElementById("dotEsp").className = ok ? "status-dot" : "status-dot wait";
-  document.getElementById("subEsp").innerText = ok ? "Connected" : "Offline";
-  document.getElementById("dotMpu").className = ok ? "status-dot" : "status-dot wait";
-  document.getElementById("subMpu").innerText = ok ? "Connected" : "Waiting";
+/* ตรวจสอบความพร้อมจริงทุกส่วน (ESP32 เชื่อมต่อได้ + MPU6050 ส่งค่าตัวเลขมุมจริงมาล่าสุด) */
+function updateSystemStatusUI() {
+  const freshSensor = mpuReady && (Date.now() - lastSensorMs < 4000);
+  const allReady = espConnected && freshSensor;
+
+  document.getElementById("dotEsp").className = espConnected ? "status-dot" : "status-dot err";
+  document.getElementById("subEsp").innerText = espConnected ? "Connected" : "No ESP32";
+
+  document.getElementById("dotMpu").className = freshSensor ? "status-dot" : "status-dot wait";
+  document.getElementById("subMpu").innerText = freshSensor ? "Active" : "MPU6050 waiting";
+
+  const reasonEl = document.getElementById("reasonText");
+  const pill = document.getElementById("detectPill");
+
+  if (!espConnected) {
+    reasonEl.innerText = `สาเหตุ: เชื่อมต่อ ${getBaseUrl()} ไม่ได้ (ตรวจ Wi-Fi และเลข IP)`;
+    if (!playing) {
+      pill.className = "detect-pill waiting";
+      pill.innerText = "ESP32 offline";
+    }
+  } else if (!freshSensor) {
+    reasonEl.innerText = "สาเหตุ: เชื่อมต่อ ESP32 ได้แล้ว แต่ยังอ่านค่ามุมจาก MPU6050 ไม่ได้ (MPU6050 waiting)";
+    if (!playing) {
+      pill.className = "detect-pill waiting";
+      pill.innerText = "MPU6050 waiting";
+    }
+  } else {
+    reasonEl.innerText = "";
+    if (!playing) {
+      pill.className = "detect-pill";
+      pill.innerText = "✓ Sensor ready";
+    }
+  }
+
+  if (!playing) {
+    const badge = document.getElementById("missionBadge");
+    if (allReady) {
+      badge.className = "mission-badge ready";
+      badge.innerText = "READY";
+      document.getElementById("mission").innerText = "READY TO STRETCH";
+      document.getElementById("missionSub").innerHTML = `ระบบพร้อมครบทุกส่วน • นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที`;
+    } else {
+      badge.className = "mission-badge";
+      badge.innerText = "NOT READY";
+      document.getElementById("mission").innerText = !espConnected ? "รอเชื่อมต่อ ESP32" : "MPU6050 waiting";
+      document.getElementById("missionSub").innerHTML = !espConnected
+        ? `ตรวจการเชื่อมต่อ Wi-Fi กับ ${getBaseUrl()}`
+        : `ตรวจสาย SDA (21) / SCL (22) ของ MPU6050`;
+    }
+  }
 }
 
 async function pollESP(isGameLoop) {
   try {
     const res = await fetch(`${getBaseUrl()}/api/game/state`, { cache: "no-store" });
     const j = await res.json();
-    dPitch = j.dp; dRoll = j.dr; signP = j.sp; signR = j.sr;
-    sitMin = j.sitMin || 0;
-    setConnectionStatus(true);
+    espConnected = true;
 
+    const hasValidAngles = (typeof j.dp === "number" && !Number.isNaN(j.dp) && typeof j.dr === "number" && !Number.isNaN(j.dr));
+    if (hasValidAngles) {
+      dPitch = j.dp;
+      dRoll = j.dr;
+      signP = j.sp || -1;
+      signR = j.sr || -1;
+      sitMin = j.sitMin || 0;
+      mpuReady = true;
+      lastSensorMs = Date.now();
+    } else {
+      mpuReady = false;
+    }
+
+    updateSystemStatusUI();
     document.getElementById("pitchVal").innerText = `${dPitch.toFixed(1)}°`;
     document.getElementById("rollVal").innerText = `${dRoll.toFixed(1)}°`;
-    const minEl = document.getElementById("sitMinText");
-    if (minEl) minEl.innerText = sitMin;
 
     const banner = document.getElementById("alert2Hr");
-    if (j.sit2h === 1 && !playing) {
+    if (j.sit2h === 1 && !playing && !inBriefing) {
       document.getElementById("sitDesc").innerText = `นั่งต่อเนื่องครบ ${sitMin} นาทีแล้ว! ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีกันน้า`;
       banner.classList.add("show");
     } else if (j.sit2h === 0) {
       banner.classList.remove("show");
     }
 
-    if (isGameLoop && playing && !paused) {
+    if (isGameLoop && playing && !paused && !inBriefing) {
       stepGame();
     } else {
       renderAR(0, 0, 0, 0, false);
     }
   } catch (e) {
-    setConnectionStatus(false);
+    espConnected = false;
+    updateSystemStatusUI();
     document.getElementById("pitchVal").innerText = `${dPitch.toFixed(1)}°`;
     document.getElementById("rollVal").innerText = `${dRoll.toFixed(1)}°`;
     if (!playing) renderAR(0, 0, 0, 0, false);
@@ -1050,7 +1146,7 @@ function stepGame() {
   lastTs = now;
 
   const st = steps[stepIdx];
-  applyMissionHeader(st);
+  applyMissionHeader(st, true);
 
   const extendVal = dPitch * signP;
   const flexVal   = -extendVal;
@@ -1080,7 +1176,10 @@ function stepGame() {
   document.getElementById("zoneHint").innerText = targetLabel;
 
   const pill = document.getElementById("detectPill");
-  if (inZone) {
+  if (!espConnected || !mpuReady) {
+    pill.className = "detect-pill waiting";
+    pill.innerText = "MPU6050 waiting";
+  } else if (inZone) {
     pill.className = "detect-pill";
     pill.innerText = "✓ Movement detected!";
   } else {
@@ -1088,7 +1187,7 @@ function stepGame() {
     pill.innerText = "↔ Adjust angle";
   }
 
-  if (inZone) {
+  if (inZone && mpuReady) {
     holdSec += dt;
     if (holdSec >= st.hold) {
       spawnBurst(st.sx, st.sy);
@@ -1113,6 +1212,7 @@ function stepGame() {
   renderAR(leftVal, rightVal, extendVal, flexVal, inZone);
 }
 
+/* ดาว AR สัมพันธ์กับการเคลื่อนไหวจริงของผู้เล่น (ขยับตามมุม Pitch/Roll + ตอบสนองระยะเข้าเป้า) */
 function renderAR(l, r, ext, flx, inZone) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -1129,28 +1229,42 @@ function renderAR(l, r, ext, flx, inZone) {
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
     ctx.font = "bold 12px sans-serif";
-    ctx.fillText("กด 'กล้อง AR' เพื่อเปิดกล้องจริง หรือทดสอบผ่านมุม MPU6050", 118, canvas.height - 26);
+    ctx.fillText("กด 'กล้อง AR' เพื่อเปิดกล้องจริง หรือขยับเซนเซอร์ MPU6050", 118, canvas.height - 26);
   }
 
   const st = steps[Math.min(stepIdx, steps.length - 1)];
-  const pulse = 30 + Math.sin(performance.now() / 140) * 4;
+
+  // ตำแหน่งการเคลื่อนไหวจริงของลำตัวจากมุมเซนเซอร์
+  const moveX = Math.max(-130, Math.min(130, (r - l) * 4.5));
+  const moveY = Math.max(-85, Math.min(85, (flx - ext) * 4.0));
+
+  // ดาว AR ขยับสัมพันธ์กับทิศทางการขยับจริงของผู้เล่น
+  const starX = Math.max(65, Math.min(canvas.width - 55, st.sx + moveX * 0.45));
+  const starY = Math.max(48, Math.min(canvas.height - 52, st.sy + moveY * 0.45));
+
+  const pulse = (inZone ? 35 : 29) + Math.sin(performance.now() / 130) * 4;
 
   ctx.beginPath();
-  ctx.arc(st.sx, st.sy, pulse, 0, Math.PI * 2);
-  ctx.fillStyle = inZone ? "rgba(74, 222, 128, 0.36)" : "rgba(250, 204, 21, 0.24)";
+  ctx.arc(starX, starY, pulse, 0, Math.PI * 2);
+  ctx.fillStyle = inZone ? "rgba(74, 222, 128, 0.38)" : "rgba(250, 204, 21, 0.24)";
   ctx.fill();
   ctx.lineWidth = 3;
   ctx.strokeStyle = inZone ? "#22c55e" : "#facc15";
   ctx.stroke();
 
+  ctx.save();
+  ctx.translate(starX, starY);
+  ctx.rotate((r - l) * 0.015);
   ctx.font = "32px sans-serif";
-  ctx.fillText("⭐", st.sx - 17, st.sy + 11);
+  ctx.fillText("⭐", -17, 11);
+  ctx.restore();
 
-  const ax = 255 + Math.max(-175, Math.min(175, (r - l) * 5.2));
-  const ay = 155 + Math.max(-115, Math.min(105, (flx - ext) * 4.5));
+  // จุดติดตามท่าทางผู้เล่นแบบเรียลไทม์
+  const ax = 265 + moveX;
+  const ay = 155 + moveY;
 
   ctx.beginPath();
-  ctx.arc(ax, ay, 15, 0, Math.PI * 2);
+  ctx.arc(ax, ay, 14, 0, Math.PI * 2);
   ctx.fillStyle = inZone ? "#22c55e" : "#2dd4bf";
   ctx.fill();
   ctx.lineWidth = 2.5;
@@ -1171,13 +1285,15 @@ function renderAR(l, r, ext, flx, inZone) {
 async function finishGame(completed) {
   playing = false;
   paused = false;
+  inBriefing = false;
+  document.getElementById("prepCard").classList.remove("show");
   clearInterval(gamePoll); clearInterval(clockPoll);
 
   const btn = document.getElementById("btnStart");
   btn.innerText = "▶ START GAME";
   btn.classList.remove("playing");
+  updateSystemStatusUI();
 
-  /* ปลดล็อกการ์ดประโยชน์ให้เลื่อนอ่านได้เฉพาะตอนจบเกมแล้ว */
   document.getElementById("benefitsCard").classList.add("unlocked");
 
   const modal = document.getElementById("resultModal");
@@ -1215,6 +1331,7 @@ async function finishGame(completed) {
   }
 }
 
+updateSystemStatusUI();
 renderAR(0, 0, 0, 0, false);
 pollESP(false);
 idlePoll = setInterval(() => {
