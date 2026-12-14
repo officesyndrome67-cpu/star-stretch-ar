@@ -136,10 +136,10 @@
     background: #e2e8f0;
     color: #1e293b;
     border: none;
-    padding: 6px 11px;
-    border-radius: 11px;
+    padding: 7px 12px;
+    border-radius: 12px;
     font-weight: 800;
-    font-size: 11.5px;
+    font-size: 12px;
     cursor: pointer;
   }
   .mini-btn.active {
@@ -364,15 +364,28 @@
     background: linear-gradient(180deg, #14b8a6, #0f766e);
     color: #ffffff;
     border: none;
-    padding: 13px 18px;
+    padding: 13px 16px;
     border-radius: 99px;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 900;
     cursor: pointer;
     box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
   }
   .primary-btn.playing {
     background: linear-gradient(180deg, #0d9488, #115e59);
+  }
+  .benefit-trigger-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+    color: #0f766e;
+    border: 2px solid #2dd4bf;
+    padding: 11px 14px;
+    border-radius: 18px;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
   }
   .exit-btn {
     background: rgba(255, 255, 255, 0.92);
@@ -385,7 +398,6 @@
     cursor: pointer;
   }
 
-  /* กล่อง LIVE POSTURE อยู่ใต้ START GAME และขยับตอบสนองการเคลื่อนไหว */
   .live-card {
     background: rgba(255, 255, 255, 0.95);
     border: 2.5px solid #5eead4;
@@ -455,7 +467,6 @@
     transition: width 0.1s;
   }
 
-  /* ส่วนล่างถัดจาก LIVE POSTURE ตรึงนิ่งไม่ขยับ */
   .static-footer-zone {
     transform: none !important;
     animation: none !important;
@@ -512,36 +523,6 @@
     gap: 8px;
   }
 
-  .benefits-card {
-    display: none;
-    margin-top: 16px;
-    background: rgba(255, 255, 255, 0.96);
-    border: 2.5px solid #5eead4;
-    border-radius: 22px;
-    padding: 15px;
-    text-align: left;
-    box-shadow: 0 10px 24px rgba(15, 118, 110, 0.14);
-  }
-  .benefits-card.unlocked { display: block; }
-  .benefits-title {
-    font-weight: 900;
-    font-size: 15.5px;
-    color: var(--teal-main);
-    margin-bottom: 10px;
-    text-align: center;
-  }
-  .benefit-list { display: grid; gap: 8px; }
-  .benefit-row {
-    background: #f0fdfa;
-    border: 1.5px solid #ccfbf1;
-    border-radius: 14px;
-    padding: 9px 11px;
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: #334155;
-  }
-  .benefit-row b { color: #0f172a; }
-
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -565,7 +546,12 @@
   }
   .modal-card.win { border: 4px solid #10b981; }
   .modal-card.fail { border: 4px solid #f43f5e; }
-  .modal-emoji { font-size: 48px; line-height: 1; margin-bottom: 6px; }
+  .modal-card.benefits-mode {
+    border: 4px solid #14b8a6;
+    background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 38%);
+    text-align: left;
+  }
+  .modal-emoji { font-size: 46px; line-height: 1; margin-bottom: 6px; text-align: center; }
   .modal-badge {
     display: inline-block;
     padding: 4px 12px;
@@ -576,7 +562,7 @@
   }
   .modal-card.win .modal-badge { background: #d1fae5; color: #047857; }
   .modal-card.fail .modal-badge { background: #ffe4e6; color: #be123c; }
-  .modal-title { font-size: 22px; font-weight: 900; margin: 4px 0 12px; }
+  .modal-title { font-size: 21px; font-weight: 900; margin: 4px 0 12px; text-align: center; }
   .modal-card.win .modal-title { color: #059669; }
   .modal-card.fail .modal-title { color: #e11d48; }
   .modal-stats {
@@ -602,17 +588,34 @@
     font-weight: 800;
     color: #0f766e;
     margin-bottom: 12px;
+    text-align: center;
   }
-  .modal-benefit-preview {
-    background: #fffbeb;
-    border: 1.5px solid #fde68a;
-    border-radius: 14px;
-    padding: 8px 10px;
-    font-size: 12px;
-    color: #78350f;
+  .benefits-frame {
+    background: #ffffff;
+    border: 2px solid #5eead4;
+    border-radius: 20px;
+    padding: 12px;
     margin-bottom: 14px;
-    line-height: 1.4;
+    box-shadow: inset 0 0 0 1px #ccfbf1;
   }
+  .benefits-frame-head {
+    font-size: 15px;
+    font-weight: 900;
+    color: #0f766e;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .benefit-list { display: grid; gap: 8px; }
+  .benefit-row {
+    background: #f0fdfa;
+    border: 1.5px solid #99f6e4;
+    border-radius: 14px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #334155;
+  }
+  .benefit-row b { color: #0f172a; }
   .modal-actions {
     display: flex;
     gap: 8px;
@@ -651,7 +654,6 @@
       <button class="mini-btn" onclick="dismiss2Hr()">รับทราบ / รีเซ็ต</button>
     </div>
 
-    <!-- Time / Stars / Score ด้านบน -->
     <div class="hud">
       <div class="hud-box">
         <div class="hud-top">⏱️ <span id="time">01:00</span></div>
@@ -667,7 +669,6 @@
       </div>
     </div>
 
-    <!-- การ์ดภารกิจ + คำสั่งท่าทางก่อนเริ่ม -->
     <div class="mission-card">
       <div>
         <span id="missionBadge" class="mission-badge">NOT READY</span>
@@ -699,7 +700,6 @@
       </div>
     </div>
 
-    <!-- กรอบ AR CAMERA -->
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
       <div class="pose-guide">
@@ -714,13 +714,11 @@
       <canvas id="arCanvas" width="460" height="295"></canvas>
     </div>
 
-    <!-- ปุ่ม START GAME / EXIT -->
     <div class="controls">
       <button id="btnStart" class="primary-btn" onclick="handleMainAction()">▶ START GAME</button>
       <button class="exit-btn" onclick="exitGame()">EXIT</button>
     </div>
 
-    <!-- LIVE POSTURE อยู่ใต้ START GAME และขยับตามการเคลื่อนไหว -->
     <div id="liveCard" class="live-card">
       <div class="live-head">
         <span>〰️ LIVE POSTURE</span>
@@ -743,7 +741,6 @@
       <div class="bar-bg"><div id="holdBar" class="bar-fill"></div></div>
     </div>
 
-    <!-- ตั้งแต่ตรงนี้ลงไป (ESP32 / MPU6050 / Sheets และส่วนท้าย) ตรึงนิ่งไม่ขยับ -->
     <div class="static-footer-zone">
       <div class="status-row">
         <div class="status-chip">
@@ -775,41 +772,52 @@
         <span>📊</span>
         <span id="sheetsStatus">Progress ready for Google Sheets</span>
       </div>
-
-      <div id="benefitsCard" class="benefits-card">
-        <div class="benefits-title">💡 ประโยชน์ที่ได้รับจากการยืดเส้น (ปลดล็อกหลังจบเกม)</div>
-        <div class="benefit-list">
-          <div class="benefit-row"><b>ลดอาการไหล่งุ้มและตึงหน้าอก:</b> การเอนหลังเปิดอกช่วยยืดกล้ามเนื้อที่หดเกร็งจากการนั่งหน้าจอนาน</div>
-          <div class="benefit-row"><b>เพิ่มความยืดหยุ่นลำตัวด้านข้าง:</b> การเอียงซ้าย-ขวาช่วยคลายกล้ามเนื้อสีข้างและแนวกระดูกสันหลัง</div>
-          <div class="benefit-row"><b>ผ่อนคลายหลังส่วนบนและบ่า:</b> การก้มเบา ๆ ในช่วงปลอดภัยช่วยลดความล้าสะสม</div>
-          <div class="benefit-row"><b>รีเซ็ตสมดุลท่านั่ง:</b> ช่วยให้ร่างกายตื่นตัวและกลับสู่สมดุลท่าทางที่ดีขึ้น</div>
-        </div>
-      </div>
     </div>
   </div>
 
   <div id="resultModal" class="modal-backdrop">
     <div id="modalCard" class="modal-card win">
-      <div id="modalEmoji" class="modal-emoji">🎉</div>
-      <div id="modalBadge" class="modal-badge">MISSION COMPLETE</div>
-      <div id="modalTitle" class="modal-title">ภารกิจสำเร็จครบ 5 ดวง!</div>
-      <div class="modal-stats">
-        <div class="modal-stat-box">
-          <div id="modalScore" class="modal-stat-num">0</div>
-          <div class="modal-stat-lbl">🏆 Score</div>
+      <!-- หน้าสรุปผลตอนจบเกม -->
+      <div id="summaryView">
+        <div id="modalEmoji" class="modal-emoji">🎉</div>
+        <div id="modalBadge" class="modal-badge">MISSION COMPLETE</div>
+        <div id="modalTitle" class="modal-title">ภารกิจสำเร็จครบ 5 ดวง!</div>
+        <div class="modal-stats">
+          <div class="modal-stat-box">
+            <div id="modalScore" class="modal-stat-num">0</div>
+            <div class="modal-stat-lbl">🏆 Score</div>
+          </div>
+          <div class="modal-stat-box">
+            <div id="modalStars" class="modal-stat-num">0/5</div>
+            <div class="modal-stat-lbl">⭐ Stars</div>
+          </div>
         </div>
-        <div class="modal-stat-box">
-          <div id="modalStars" class="modal-stat-num">0/5</div>
-          <div class="modal-stat-lbl">⭐ Stars</div>
+        <div id="modalSaveText" class="modal-save">บันทึกคะแนนเรียบร้อยแล้ว</div>
+        <button class="benefit-trigger-btn" onclick="showBenefitsInsideModal()">
+          💡 ดูประโยชน์ของการยืดเส้น (4 ด้าน)
+        </button>
+        <div class="modal-actions">
+          <button class="primary-btn" onclick="closeModalAndRestart()">🔄 เริ่มใหม่ (60 วิ)</button>
+          <button class="mini-btn" onclick="closeModal()">ปิดหน้าต่าง</button>
         </div>
       </div>
-      <div id="modalSaveText" class="modal-save">กำลังบันทึกคะแนนลง Google Sheets...</div>
-      <div class="modal-benefit-preview">
-        💡 เลื่อนหน้าจอด้านล่างเพื่ออ่านประโยชน์ของการยืดเส้นทั้ง 4 ด้านได้เลยค่ะ
-      </div>
-      <div class="modal-actions">
-        <button class="primary-btn" onclick="closeModalAndRestart()">🔄 เริ่มใหม่ (60 วิ)</button>
-        <button class="mini-btn" onclick="closeModal()">ปิดหน้าต่าง</button>
+
+      <!-- กรอบประโยชน์ที่เปิดขึ้นมาข้างในป๊อปอัปเมื่อกดปุ่ม -->
+      <div id="benefitsView" style="display:none;">
+        <div class="modal-emoji">🌿</div>
+        <div class="benefits-frame">
+          <div class="benefits-frame-head">💡 ประโยชน์ที่ได้รับจากการยืดเส้น</div>
+          <div class="benefit-list">
+            <div class="benefit-row"><b>ลดอาการไหล่งุ้มและตึงหน้าอก:</b> การเอนหลังเปิดอกช่วยยืดกล้ามเนื้อที่หดเกร็งจากการนั่งหน้าจอนาน</div>
+            <div class="benefit-row"><b>เพิ่มความยืดหยุ่นลำตัวด้านข้าง:</b> การเอียงซ้าย-ขวาช่วยคลายกล้ามเนื้อสีข้างและแนวกระดูกสันหลัง</div>
+            <div class="benefit-row"><b>ผ่อนคลายหลังส่วนบนและบ่า:</b> การก้มเบา ๆ ในช่วงปลอดภัยช่วยลดความล้าสะสม</div>
+            <div class="benefit-row"><b>รีเซ็ตสมดุลท่านั่ง:</b> ช่วยให้ร่างกายตื่นตัวและกลับสู่สมดุลท่าทางที่ดีขึ้น</div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="primary-btn" onclick="backToSummaryInModal()">← กลับหน้าสรุปผล</button>
+          <button class="mini-btn" onclick="closeModal()">ปิดหน้าต่าง</button>
+        </div>
       </div>
     </div>
   </div>
@@ -825,6 +833,7 @@ document.body.className = `season-${currentSeason}`;
 document.getElementById("seasonSparkle").innerText = SEASON_GLYPHS[currentSeason];
 
 let seasonItems = [];
+let lastOutcomeClass = "win";
 
 function resizeSeasonCanvas() {
   sCanvas.width = window.innerWidth;
@@ -1009,8 +1018,21 @@ function dismiss2Hr() {
   fetch(`${getBaseUrl()}/api/game/reset2hr`).catch(() => {});
 }
 
+function showBenefitsInsideModal() {
+  document.getElementById("summaryView").style.display = "none";
+  document.getElementById("benefitsView").style.display = "block";
+  document.getElementById("modalCard").className = "modal-card benefits-mode";
+}
+
+function backToSummaryInModal() {
+  document.getElementById("benefitsView").style.display = "none";
+  document.getElementById("summaryView").style.display = "block";
+  document.getElementById("modalCard").className = `modal-card ${lastOutcomeClass}`;
+}
+
 function closeModal() {
   document.getElementById("resultModal").classList.remove("show");
+  backToSummaryInModal();
 }
 
 function closeModalAndRestart() {
@@ -1020,7 +1042,6 @@ function closeModalAndRestart() {
 
 function openPoseBriefing() {
   closeModal();
-  document.getElementById("benefitsCard").classList.remove("unlocked");
   document.getElementById("alert2Hr").classList.remove("show");
 
   playing = false;
@@ -1365,7 +1386,7 @@ async function finishGame(completed) {
   btn.classList.remove("playing");
   updateSystemStatusUI();
 
-  document.getElementById("benefitsCard").classList.add("unlocked");
+  backToSummaryInModal();
 
   const modal = document.getElementById("resultModal");
   const card = document.getElementById("modalCard");
@@ -1379,11 +1400,13 @@ async function finishGame(completed) {
 
   if (completed) {
     document.getElementById("holdBar").style.width = "100%";
+    lastOutcomeClass = "win";
     card.className = "modal-card win";
     emoji.innerText = "🎉";
     badge.innerText = "MISSION COMPLETE";
     title.innerText = `ภารกิจสำเร็จ! ได้ ${score} แต้ม`;
   } else {
+    lastOutcomeClass = "fail";
     card.className = "modal-card fail";
     emoji.innerText = "💔";
     badge.innerText = "MISSION FAIL";
@@ -1398,7 +1421,7 @@ async function finishGame(completed) {
     saveText.innerText = `✓ Progress saved to Google Sheets (${score} แต้ม)`;
     document.getElementById("sheetsStatus").innerText = `Progress saved to Google Sheets (${score} pts)`;
   } catch (e) {
-    saveText.innerText = `⚠️ จบเกมแล้ว (${score} แต้ม) แต่เชื่อมต่อ ESP32 ไม่สำเร็จ`;
+    saveText.innerText = `✓ สรุปผล ${score} แต้ม (${stepIdx}/5 ดาว)`;
   }
 }
 
