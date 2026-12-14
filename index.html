@@ -350,9 +350,9 @@
     background: linear-gradient(180deg, var(--accent), var(--accent-dark));
     color: #fff;
     border: none;
-    padding: 13px 24px;
+    padding: 13px 22px;
     border-radius: 99px;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
@@ -623,6 +623,7 @@
     </div>
   </div>
 
+  <!-- ป๊อปอัปเด้งกลางหน้าจอเมื่อเล่นจบ (มีปุ่มเริ่มใหม่ 60 วิ แบบเดียว) -->
   <div id="resultModal" class="modal-backdrop">
     <div id="modalCard" class="modal-card win">
       <div id="modalEmoji" class="modal-emoji">🎉</div>
@@ -640,7 +641,7 @@
       </div>
       <div id="modalSaveText" class="modal-save">กำลังบันทึกคะแนน...</div>
       <div class="modal-actions">
-        <button class="main-btn" onclick="closeModalAndRestart()">🔄 เล่นอีกครั้ง</button>
+        <button class="main-btn" onclick="closeModalAndRestart()">🔄 เริ่มใหม่ (60 วิ)</button>
         <button class="mini-btn" onclick="closeModal()">ปิดหน้าต่าง</button>
       </div>
     </div>
@@ -808,44 +809,24 @@ function closeModalAndRestart() {
   startGame();
 }
 
-function updateAnglePanelUI(connected, activeValText, inZone) {
-  document.getElementById("pitchVal").innerText = `${dPitch.toFixed(1)}°`;
-  document.getElementById("rollVal").innerText = `${dRoll.toFixed(1)}°`;
-
-  const extendVal = dPitch * signP;
-  const leftVal = dRoll * signR;
-
-  if (Math.abs(extendVal) < 4) document.getElementById("pitchDir").innerText = "ท่าตรงปกติ";
-  else document.getElementById("pitchDir").innerText = extendVal > 0 ? `เอนหลัง ${extendVal.toFixed(1)}°` : `ก้มหน้า ${(-extendVal).toFixed(1)}°`;
-
-  if (Math.abs(leftVal) < 4) document.getElementById("rollDir").innerText = "สมดุลซ้าย-ขวา";
-  else document.getElementById("rollDir").innerText = leftVal > 0 ? `เอียงซ้าย ${leftVal.toFixed(1)}°` : `เอียงขวา ${(-leftVal).toFixed(1)}°`;
-
-  const badge = document.getElementById("connBadge");
-  badge.innerText = connected ? "✅ เชื่อมต่อ ESP32 แล้ว" : `⏳ รอเชื่อมต่อ (${getBaseUrl()})`;
-
-  const pill = document.getElementById("targetPill");
-  if (playing && activeValText) {
-    pill.innerText = inZone
-      ? `✅ เข้าเป้าแล้ว! (${activeValText}) ค้างท่าไว้ให้นิ่ง`
-      : `🎯 เป้าหมายด่านนี้: ${activeValText}`;
-    pill.classList.toggle("hit", inZone);
-  } else {
-    pill.classList.remove("hit");
-    pill.innerText = `🎯 กดเริ่มเล่นเกมเพื่อดูช่วงมุมเป้าหมายแต่ละด่าน | นั่งสะสม: ${sitMin} นาที`;
-  }
-}
-
 function startGame() {
   closeModal();
   document.getElementById("alert2Hr").classList.remove("show");
-  playing = true; stepIdx = 0; timeLeft = 60; holdSec = 0; score = 0; lastTs = performance.now();
+  playing = true;
+  stepIdx = 0;
+  timeLeft = 60;
+  holdSec = 0;
+  score = 0;
+  lastTs = performance.now();
   particles = [];
+
   document.getElementById("btnStart").disabled = true;
   document.getElementById("time").innerText = "60";
   document.getElementById("stars").innerText = "0";
   document.getElementById("score").innerText = "0";
+  document.getElementById("holdBar").style.width = "0%";
   document.getElementById("warn").innerText = "";
+  document.getElementById("mission").innerText = steps[0].name;
 
   fetch(`${getBaseUrl()}/api/game/mode?active=1`).catch(() => {});
   clearInterval(gamePoll); clearInterval(clockPoll);
@@ -940,7 +921,7 @@ function stepGame(connected = true) {
       document.getElementById("score").innerText = score;
       fetch(`${getBaseUrl()}/api/game/beep`).catch(() => {});
       if (stepIdx >= steps.length) {
-        score += timeLeft;
+        score += Math.max(0, timeLeft);
         document.getElementById("score").innerText = score;
         finishGame(true);
         return;
@@ -952,6 +933,34 @@ function stepGame(connected = true) {
 
   document.getElementById("holdBar").style.width = Math.min(100, (holdSec / st.hold) * 100) + "%";
   renderAR(leftVal, rightVal, extendVal, flexVal, inZone);
+}
+
+function updateAnglePanelUI(connected, activeValText, inZone) {
+  document.getElementById("pitchVal").innerText = `${dPitch.toFixed(1)}°`;
+  document.getElementById("rollVal").innerText = `${dRoll.toFixed(1)}°`;
+
+  const extendVal = dPitch * signP;
+  const leftVal = dRoll * signR;
+
+  if (Math.abs(extendVal) < 4) document.getElementById("pitchDir").innerText = "ท่าตรงปกติ";
+  else document.getElementById("pitchDir").innerText = extendVal > 0 ? `เอนหลัง ${extendVal.toFixed(1)}°` : `ก้มหน้า ${(-extendVal).toFixed(1)}°`;
+
+  if (Math.abs(leftVal) < 4) document.getElementById("rollDir").innerText = "สมดุลซ้าย-ขวา";
+  else document.getElementById("rollDir").innerText = leftVal > 0 ? `เอียงซ้าย ${leftVal.toFixed(1)}°` : `เอียงขวา ${(-leftVal).toFixed(1)}°`;
+
+  const badge = document.getElementById("connBadge");
+  badge.innerText = connected ? "✅ เชื่อมต่อ ESP32 แล้ว" : `⏳ รอเชื่อมต่อ (${getBaseUrl()})`;
+
+  const pill = document.getElementById("targetPill");
+  if (playing && activeValText) {
+    pill.innerText = inZone
+      ? `✅ เข้าเป้าแล้ว! (${activeValText}) ค้างท่าไว้ให้นิ่ง`
+      : `🎯 เป้าหมายด่านนี้: ${activeValText}`;
+    pill.classList.toggle("hit", inZone);
+  } else {
+    pill.classList.remove("hit");
+    pill.innerText = `🎯 กดเริ่มเล่นเกมเพื่อดูช่วงมุมเป้าหมายแต่ละด่าน | นั่งสะสม: ${sitMin} นาที`;
+  }
 }
 
 function renderAR(l, r, ext, flx, inZone) {
