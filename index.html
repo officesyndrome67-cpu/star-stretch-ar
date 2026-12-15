@@ -136,10 +136,10 @@
     background: #e2e8f0;
     color: #1e293b;
     border: none;
-    padding: 7px 12px;
+    padding: 7px 11px;
     border-radius: 12px;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 11.5px;
     cursor: pointer;
   }
   .mini-btn.active {
@@ -588,6 +588,14 @@
       <span id="reasonText" style="width:100%;font-size:11px;color:#be123c;"></span>
     </div>
 
+    <div class="utility-box" id="alertModeBox">
+      <span>🔔 แจ้งเตือน:</span>
+      <button type="button" class="mini-btn active" id="modeBtn0" onclick="setAlertMode(0)">สั่น+เสียง</button>
+      <button type="button" class="mini-btn" id="modeBtn1" onclick="setAlertMode(1)">สั่นอย่างเดียว</button>
+      <button type="button" class="mini-btn" id="modeBtn2" onclick="setAlertMode(2)">เสียงอย่างเดียว</button>
+      <button type="button" class="mini-btn" id="modeBtn3" onclick="setAlertMode(3)">ปิดเตือน</button>
+    </div>
+
     <div id="alert2Hr" class="alert-2hr">
       <div class="alert-2hr-title">⏰ นั่งต่อเนื่องเกิน 2 ชั่วโมงแล้ว!</div>
       <div id="sitDesc" class="alert-2hr-desc">ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีเพื่อคลายกล้ามเนื้อกันน้า</div>
@@ -621,7 +629,6 @@
 
     <div id="warn" class="warn"></div>
 
-    <!-- กรอบ AR CAMERA พร้อมเงาตัวอย่างท่าที่เปลี่ยนตามภารกิจให้ทำไปพร้อมกัน -->
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
       <div class="pose-guide">
@@ -756,6 +763,7 @@ document.getElementById("seasonSparkle").innerText = SEASON_GLYPHS[currentSeason
 
 let seasonItems = [];
 let lastOutcomeClass = "win";
+let currentAlertMode = 0;
 
 function resizeSeasonCanvas() {
   sCanvas.width = window.innerWidth;
@@ -875,6 +883,21 @@ const videoEl = document.getElementById("cam");
 const canvas = document.getElementById("arCanvas");
 const ctx = canvas.getContext("2d");
 
+function syncAlertModeButtons(mode) {
+  currentAlertMode = mode;
+  for (let i = 0; i <= 3; i++) {
+    const btn = document.getElementById(`modeBtn${i}`);
+    if (btn) btn.classList.toggle("active", i === mode);
+  }
+}
+
+async function setAlertMode(mode) {
+  syncAlertModeButtons(mode);
+  try {
+    await fetch(`${getBaseUrl()}/api/alert/mode?mode=${mode}`, { cache: "no-store" });
+  } catch (e) {}
+}
+
 function formatClock(sec) {
   const s = Math.max(0, sec);
   const m = Math.floor(s / 60);
@@ -916,7 +939,7 @@ async function toggleCamera() {
       btn.classList.add("active");
       btn.innerText = "📷 ปิดกล้อง";
     } catch (err) {
-      alert("ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบสิทธิ์กล้องของเบราว์เซอร์ค่ะ");
+      alert(`เปิดกล้องไม่ได้ (${err.name}): ${err.message}`);
     }
   } else {
     if (camStream) camStream.getTracks().forEach(t => t.stop());
@@ -1093,6 +1116,10 @@ async function pollESP(isGameLoop) {
     const res = await fetch(`${getBaseUrl()}/api/game/state`, { cache: "no-store" });
     const j = await res.json();
     espConnected = true;
+
+    if (typeof j.alertMode === "number" && j.alertMode >= 0 && j.alertMode <= 3) {
+      syncAlertModeButtons(j.alertMode);
+    }
 
     const hasValidAngles = (typeof j.dp === "number" && !Number.isNaN(j.dp) && typeof j.dr === "number" && !Number.isNaN(j.dr));
     if (hasValidAngles) {
