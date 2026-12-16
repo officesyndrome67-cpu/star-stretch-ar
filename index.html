@@ -246,34 +246,49 @@
   }
   .pose-guide {
     position: absolute;
-    left: 12px;
+    left: 10px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 4;
-    width: 84px;
-    height: 104px;
-    border-radius: 18px;
-    background: rgba(15, 118, 110, 0.36);
-    border: 2px solid rgba(153, 246, 228, 0.9);
-    box-shadow: 0 0 18px rgba(45, 212, 191, 0.42);
+    width: 96px;
+    height: 124px;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.76);
+    backdrop-filter: blur(4px);
+    border: 2px solid rgba(94, 234, 212, 0.95);
+    box-shadow: 0 6px 18px rgba(15, 118, 110, 0.45);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    padding: 7px 5px;
     color: #ecfdf5;
     pointer-events: none;
   }
+  .pose-demo-tag {
+    background: rgba(20, 184, 166, 0.35);
+    border: 1px solid rgba(153, 246, 228, 0.7);
+    color: #99f6e4;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 99px;
+    letter-spacing: 0.4px;
+  }
   .pose-silhouette {
-    transition: transform 0.22s ease-out;
+    transform-origin: 50% 82%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    will-change: transform;
   }
   .pose-guide-lbl {
     font-size: 10px;
     font-weight: 900;
-    margin-top: 2px;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+    text-align: center;
+    line-height: 1.15;
   }
   video#cam {
     position: absolute;
@@ -632,14 +647,15 @@
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
       <div class="pose-guide">
-        <div id="guideArrow" style="font-size:14px;font-weight:900;line-height:1;">↑</div>
+        <span id="poseDemoTag" class="pose-demo-tag">ตัวอย่างท่า</span>
+        <div id="guideArrow" style="font-size:15px;font-weight:900;line-height:1;color:#5eead4;">↑</div>
         <div id="poseSilhouette" class="pose-silhouette">
-          <svg width="34" height="42" viewBox="0 0 36 44" fill="none">
-            <circle cx="18" cy="8" r="4.2" fill="#ecfdf5"/>
-            <path d="M18 13V28M18 16L27 12M18 16L9 12M18 28L12 39M18 28L24 39" stroke="#ecfdf5" stroke-width="3.2" stroke-linecap="round"/>
+          <svg width="42" height="50" viewBox="0 0 42 50" fill="none">
+            <circle cx="21" cy="9" r="4.8" fill="#5eead4"/>
+            <path d="M21 15V32M21 18L31 13M21 18L11 13M21 32L14 45M21 32L28 45" stroke="#ecfdf5" stroke-width="3.6" stroke-linecap="round"/>
           </svg>
         </div>
-        <span id="guideText" class="pose-guide-lbl">BACK</span>
+        <span id="guideText" class="pose-guide-lbl">เอนหลัง</span>
       </div>
       <video id="cam" autoplay playsinline muted></video>
       <canvas id="arCanvas" width="460" height="295"></canvas>
@@ -828,52 +844,57 @@ function drawSeasonLoop() {
 initSeasonParticles();
 drawSeasonLoop();
 
+// ตำแหน่งฐานของลูกบอลควบคุม (กึ่งกลางพื้นที่ด้านขวาของกล่องสาธิต)
+const BASE_BALL_X = 275;
+const BASE_BALL_Y = 155;
+
 const steps = [
   {
     code: "MISSION 01",
     name: "BACK STRETCH",
-    sub: "เอนหลังแตะดาวบนหัว (15°–25°)",
+    sub: "เอนหลังขึ้นบนแตะดาว (15°–25°)",
     arrow: "↑",
-    poseTransform: "translateY(-4px) rotate(-14deg)",
-    axis: "extend", min: 15, max: 25, hold: 3.0, sx: 255, sy: 55, guide: "BACK"
+    axis: "extend", min: 15, max: 25, hold: 3.0,
+    sx: BASE_BALL_X, sy: 65, guide: "เอนหลังขึ้น"
   },
   {
     code: "MISSION 02",
     name: "SIDE STRETCH L",
-    sub: "เอียงซ้ายแตะดาวฝั่งซ้าย (20°–30°)",
+    sub: "เอียงตัวไปซ้ายแตะดาว (20°–30°)",
     arrow: "←",
-    poseTransform: "translateX(-5px) rotate(-18deg)",
-    axis: "left", min: 20, max: 30, hold: 3.0, sx: 115, sy: 150, guide: "LEFT"
+    axis: "left", min: 20, max: 30, hold: 3.0,
+    sx: 165, sy: BASE_BALL_Y, guide: "เอียงซ้าย"
   },
   {
     code: "MISSION 02B",
     name: "SIDE STRETCH R",
-    sub: "เอียงขวาแตะดาวฝั่งขวา (20°–30°)",
+    sub: "เอียงตัวไปขวาแตะดาว (20°–30°)",
     arrow: "→",
-    poseTransform: "translateX(5px) rotate(18deg)",
-    axis: "right", min: 20, max: 30, hold: 3.0, sx: 375, sy: 150, guide: "RIGHT"
+    axis: "right", min: 20, max: 30, hold: 3.0,
+    sx: 385, sy: BASE_BALL_Y, guide: "เอียงขวา"
   },
   {
     code: "MISSION 03",
     name: "GENTLE FLEX",
-    sub: "ก้มเบา ๆ แตะดาวด้านล่าง (15°–20°)",
+    sub: "ก้มตัวลงล่างเบา ๆ แตะดาว (15°–20°)",
     arrow: "↓",
-    poseTransform: "translateY(5px) rotate(14deg)",
-    axis: "flex", min: 15, max: 20, hold: 2.0, sx: 255, sy: 245, guide: "FLEX"
+    axis: "flex", min: 15, max: 20, hold: 2.0,
+    sx: BASE_BALL_X, sy: 245, guide: "ก้มเบา ๆ"
   },
   {
     code: "MISSION 04",
     name: "CENTER RESET",
     sub: "กลับมานั่งตัวตรงกลาง (0° ± 5°)",
     arrow: "◎",
-    poseTransform: "translate(0px, 0px) rotate(0deg)",
-    axis: "neutral", min: 0, max: 5, hold: 2.0, sx: 255, sy: 155, guide: "CENTER"
+    axis: "neutral", min: 0, max: 5, hold: 2.0,
+    sx: BASE_BALL_X, sy: BASE_BALL_Y, guide: "นั่งตัวตรง"
   }
 ];
 
 let camStream = null, camOn = false;
 let playing = false, paused = false;
 let stepIdx = 0, timeLeft = 60, holdSec = 0, score = 0, lastTs = 0;
+let stepTransitionSec = 0; // หน่วง 0.8 วิ หลังเก็บดาวได้ เพื่อให้เห็นดาวดวงถัดไปโผล่ชัดๆ
 let dPitch = 0, dRoll = 0, signP = -1, signR = -1, sitMin = 0;
 let espConnected = false, mpuReady = false, lastSensorMs = 0;
 let gamePoll = null, clockPoll = null, idlePoll = null;
@@ -882,6 +903,67 @@ let particles = [];
 const videoEl = document.getElementById("cam");
 const canvas = document.getElementById("arCanvas");
 const ctx = canvas.getContext("2d");
+
+// ลูปแอนิเมชันสาธิตท่าทางตลอดเวลา (ทั้งก่อนเริ่มเกมและระหว่างเล่นเกม)
+function animatePoseGuideLoop() {
+  const now = performance.now();
+  const demoTag = document.getElementById("poseDemoTag");
+  const arrowEl = document.getElementById("guideArrow");
+  const textEl  = document.getElementById("guideText");
+  const silEl   = document.getElementById("poseSilhouette");
+
+  if (!silEl) return;
+
+  let activeAxis = "extend";
+  let wave = 0;
+
+  if (!playing) {
+    // ก่อนเริ่มเกม: วนสาธิตให้ดูครบทุกท่า (ท่าละ 2.2 วินาที) เพื่อให้ผู้ใช้เห็นวิธีเล่นล่วงหน้า
+    const demoSteps = [
+      { axis: "extend",  arrow: "↑", label: "1. เอนหลัง" },
+      { axis: "left",    arrow: "←", label: "2. เอียงซ้าย" },
+      { axis: "right",   arrow: "→", label: "3. เอียงขวา" },
+      { axis: "flex",    arrow: "↓", label: "4. ก้มเบา ๆ" },
+      { axis: "neutral", arrow: "◎", label: "5. นั่งตัวตรง" }
+    ];
+    const slot = Math.floor(now / 2200) % demoSteps.length;
+    const phase = (now % 2200) / 2200; // 0 -> 1
+    wave = Math.sin(phase * Math.PI); // ขยับออกไปสุดท่าแล้วกลับมาตรงอย่างนุ่มนวล
+
+    const cur = demoSteps[slot];
+    activeAxis = cur.axis;
+    demoTag.innerText = "วิธีเล่น (สาธิต)";
+    arrowEl.innerText = cur.arrow;
+    textEl.innerText = cur.label;
+  } else {
+    // ระหว่างเล่นเกม: ขยับสาธิตท่าของภารกิจปัจจุบันให้ทำตามได้ทันที
+    const st = steps[Math.min(stepIdx, steps.length - 1)];
+    const phase = (now % 1600) / 1600;
+    wave = Math.sin(phase * Math.PI);
+    activeAxis = st.axis;
+    demoTag.innerText = "ทำตามท่านี้";
+    arrowEl.innerText = st.arrow;
+    textEl.innerText = st.guide;
+  }
+
+  let tf = "translate(0px, 0px) rotate(0deg) scale(1)";
+  if (activeAxis === "extend") {
+    tf = `translateY(${(-8 * wave).toFixed(1)}px) scale(${(1 + 0.1 * wave).toFixed(2)})`;
+  } else if (activeAxis === "left") {
+    tf = `translateX(${(-9 * wave).toFixed(1)}px) rotate(${(-24 * wave).toFixed(1)}deg)`;
+  } else if (activeAxis === "right") {
+    tf = `translateX(${(9 * wave).toFixed(1)}px) rotate(${(24 * wave).toFixed(1)}deg)`;
+  } else if (activeAxis === "flex") {
+    tf = `translateY(${(8 * wave).toFixed(1)}px) scale(${(1 - 0.1 * wave).toFixed(2)})`;
+  } else if (activeAxis === "neutral") {
+    const pulse = 1 + 0.08 * Math.sin(now / 250);
+    tf = `scale(${pulse.toFixed(2)})`;
+  }
+
+  silEl.style.transform = tf;
+  requestAnimationFrame(animatePoseGuideLoop);
+}
+animatePoseGuideLoop();
 
 function syncAlertModeButtons(mode) {
   currentAlertMode = mode;
@@ -917,12 +999,6 @@ function updateLiveCardMotion() {
   const moveY = Math.max(-10, Math.min(10, dPitch * 0.35));
   const tilt  = Math.max(-2.5, Math.min(2.5, dRoll * 0.08));
   card.style.transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
-}
-
-function updatePoseShadow(st) {
-  document.getElementById("guideArrow").innerText = st.arrow;
-  document.getElementById("guideText").innerText = st.guide;
-  document.getElementById("poseSilhouette").style.transform = st.poseTransform || "none";
 }
 
 async function toggleCamera() {
@@ -995,6 +1071,7 @@ function startGameNow() {
   stepIdx = 0;
   timeLeft = 60;
   holdSec = 0;
+  stepTransitionSec = 0;
   score = 0;
   lastTs = performance.now();
   particles = [];
@@ -1036,6 +1113,7 @@ function handleMainAction() {
 function exitGame() {
   playing = false;
   paused = false;
+  stepTransitionSec = 0;
   clearInterval(gamePoll); clearInterval(clockPoll);
   const btn = document.getElementById("btnStart");
   btn.innerText = "▶ START GAME";
@@ -1056,7 +1134,6 @@ function applyMissionHeader(st, isActiveMode) {
   }
   document.getElementById("mission").innerText = st.name;
   document.getElementById("missionSub").innerHTML = `${st.sub} • นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที`;
-  updatePoseShadow(st);
 }
 
 function updateSystemStatusUI() {
@@ -1093,13 +1170,12 @@ function updateSystemStatusUI() {
   }
 
   if (!playing) {
-    updatePoseShadow(steps[0]);
     const badge = document.getElementById("missionBadge");
     if (allReady) {
       badge.className = "mission-badge ready";
       badge.innerText = "READY";
       document.getElementById("mission").innerText = "READY TO STRETCH";
-      document.getElementById("missionSub").innerHTML = `ระบบพร้อมครบทุกส่วน • นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที`;
+      document.getElementById("missionSub").innerHTML = `ดูท่าตัวอย่างด้านซ้าย แล้วกด START GAME • นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที`;
     } else {
       badge.className = "mission-badge";
       badge.innerText = "NOT READY";
@@ -1150,7 +1226,11 @@ async function pollESP(isGameLoop) {
     if (isGameLoop && playing && !paused) {
       stepGame();
     } else {
-      renderAR(0, 0, 0, 0, false);
+      const extendVal = dPitch * signP;
+      const flexVal   = -extendVal;
+      const leftVal   = dRoll * signR;
+      const rightVal  = -leftVal;
+      renderAR(leftVal, rightVal, extendVal, flexVal, false);
     }
   } catch (e) {
     espConnected = false;
@@ -1167,31 +1247,43 @@ function stepGame() {
   const dt = Math.min(0.3, (now - lastTs) / 1000.0);
   lastTs = now;
 
-  const st = steps[stepIdx];
-  applyMissionHeader(st, true);
-
   const extendVal = dPitch * signP;
   const flexVal   = -extendVal;
   const leftVal   = dRoll * signR;
   const rightVal  = -leftVal;
 
+  // ช่วงพักสั้น 0.8 วินาที หลังเก็บดาวได้ เพื่อให้เห็นการเปลี่ยนไปยังดาวดวงถัดไปชัดเจน
+  if (stepTransitionSec > 0) {
+    stepTransitionSec = Math.max(0, stepTransitionSec - dt);
+    document.getElementById("zoneHint").innerText = "✨ เยี่ยมมาก! เตรียมท่าถัดไป...";
+    const pill = document.getElementById("detectPill");
+    pill.className = "detect-pill";
+    pill.innerText = "⭐ เก็บดาวสำเร็จ!";
+    document.getElementById("holdBar").style.width = "0%";
+    renderAR(leftVal, rightVal, extendVal, flexVal, false);
+    return;
+  }
+
+  const st = steps[stepIdx];
+  applyMissionHeader(st, true);
+
   let inZone = false, warnText = "", targetLabel = "";
   if (st.axis === "extend") {
     inZone = (extendVal >= st.min && extendVal <= st.max);
-    targetLabel = `Target ${st.min}°–${st.max}° (${extendVal.toFixed(1)}°)`;
+    targetLabel = `เอนหลัง ${st.min}°–${st.max}° (ตอนนี้ ${extendVal.toFixed(1)}°)`;
   } else if (st.axis === "left") {
     inZone = (leftVal >= st.min && leftVal <= st.max);
-    targetLabel = `Target ${st.min}°–${st.max}° (${leftVal.toFixed(1)}°)`;
+    targetLabel = `เอียงซ้าย ${st.min}°–${st.max}° (ตอนนี้ ${leftVal.toFixed(1)}°)`;
   } else if (st.axis === "right") {
     inZone = (rightVal >= st.min && rightVal <= st.max);
-    targetLabel = `Target ${st.min}°–${st.max}° (${rightVal.toFixed(1)}°)`;
+    targetLabel = `เอียงขวา ${st.min}°–${st.max}° (ตอนนี้ ${rightVal.toFixed(1)}°)`;
   } else if (st.axis === "flex") {
     if (flexVal > 25) warnText = "⚠️ ก้มลึกเกิน 25° กรุณาผ่อนหลังขึ้นเล็กน้อย";
     else inZone = (flexVal >= st.min && flexVal <= st.max);
-    targetLabel = `Target ${st.min}°–${st.max}° (${flexVal.toFixed(1)}°)`;
+    targetLabel = `ก้มเบา ๆ ${st.min}°–${st.max}° (ตอนนี้ ${flexVal.toFixed(1)}°)`;
   } else if (st.axis === "neutral") {
     inZone = (Math.abs(dPitch) <= st.max && Math.abs(dRoll) <= st.max);
-    targetLabel = `Target 0° ± ${st.max}°`;
+    targetLabel = `ตัวตรง 0° ± ${st.max}°`;
   }
 
   document.getElementById("warn").innerText = warnText;
@@ -1202,11 +1294,12 @@ function stepGame() {
     pill.className = "detect-pill waiting";
     pill.innerText = "MPU6050 waiting";
   } else if (inZone) {
+    const remain = Math.max(0, st.hold - holdSec).toFixed(1);
     pill.className = "detect-pill";
-    pill.innerText = "✓ Movement detected!";
+    pill.innerText = `✓ ตรงเป้า! ค้างอีก ${remain}s`;
   } else {
     pill.className = "detect-pill waiting";
-    pill.innerText = "↔ Adjust angle";
+    pill.innerText = `↔ ${st.guide}`;
   }
 
   if (inZone && mpuReady) {
@@ -1225,6 +1318,8 @@ function stepGame() {
         finishGame(true);
         return;
       }
+      // หน่วงจังหวะสั้นๆ ก่อนเริ่มนับท่าถัดไป เพื่อไม่ให้ดาวโผล่ทับตอนกำลังเอียงค้าง
+      stepTransitionSec = 0.8;
     }
   } else {
     holdSec = Math.max(0, holdSec - dt * 0.5);
@@ -1250,36 +1345,57 @@ function renderAR(l, r, ext, flx, inZone) {
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
     ctx.font = "bold 12px sans-serif";
-    ctx.fillText("กด 'กล้อง AR' เพื่อเปิดกล้องจริง หรือขยับเซนเซอร์ MPU6050", 118, canvas.height - 26);
+    ctx.fillText("กด 'กล้อง AR' เพื่อเปิดกล้องจริง หรือเอียงตัวพาลูกบอลไปหาดาว", 118, canvas.height - 26);
   }
 
-  const st = steps[Math.min(stepIdx, steps.length - 1)];
-  const moveX = Math.max(-130, Math.min(130, (r - l) * 4.5));
-  const moveY = Math.max(-85, Math.min(85, (flx - ext) * 4.0));
+  // ลูกบอลของผู้ใช้ขยับตามการเอียงของตัวจริง (ซ้าย/ขวา/เอนหลังขึ้น/ก้มลง)
+  const moveX = Math.max(-115, Math.min(115, (r - l) * 4.4));
+  const moveY = Math.max(-92, Math.min(92, (flx - ext) * 4.2));
+  const ax = BASE_BALL_X + moveX;
+  const ay = BASE_BALL_Y + moveY;
 
-  const starX = Math.max(65, Math.min(canvas.width - 55, st.sx + moveX * 0.45));
-  const starY = Math.max(48, Math.min(canvas.height - 52, st.sy + moveY * 0.45));
-
-  const pulse = (inZone ? 35 : 29) + Math.sin(performance.now() / 130) * 4;
-
+  // จุดกึ่งกลางอ้างอิง (ตำแหน่งนั่งตัวตรง)
   ctx.beginPath();
-  ctx.arc(starX, starY, pulse, 0, Math.PI * 2);
-  ctx.fillStyle = inZone ? "rgba(74, 222, 128, 0.38)" : "rgba(250, 204, 21, 0.24)";
+  ctx.arc(BASE_BALL_X, BASE_BALL_Y, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = inZone ? "#22c55e" : "#facc15";
-  ctx.stroke();
 
-  ctx.save();
-  ctx.translate(starX, starY);
-  ctx.rotate((r - l) * 0.015);
-  ctx.font = "32px sans-serif";
-  ctx.fillText("⭐", -17, 11);
-  ctx.restore();
+  // แสดงดาวเป้าหมายเฉพาะตอนกำลังเล่นเกม และไม่ได้อยู่ในช่วงพักเปลี่ยนด่าน
+  if (playing && stepTransitionSec <= 0) {
+    const st = steps[Math.min(stepIdx, steps.length - 1)];
+    // ตรึงตำแหน่งดาวให้อยู่กับที่ตามเป้าหมาย (มีแค่ลอยขึ้นลงเบาๆ ในจุดเดิม ไม่วิ่งตามตัวผู้เล่น)
+    const starX = st.sx;
+    const starY = st.sy + Math.sin(performance.now() / 220) * 3.5;
 
-  const ax = 265 + moveX;
-  const ay = 155 + moveY;
+    // เส้นประนำสายตาจากลูกบอลของผู้ใช้ชี้ตรงไปหาดาวเป้าหมาย
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(starX, starY);
+    ctx.strokeStyle = inZone ? "rgba(74, 222, 128, 0.85)" : "rgba(250, 204, 21, 0.65)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
 
+    const pulse = (inZone ? 35 : 29) + Math.sin(performance.now() / 130) * 4;
+
+    ctx.beginPath();
+    ctx.arc(starX, starY, pulse, 0, Math.PI * 2);
+    ctx.fillStyle = inZone ? "rgba(74, 222, 128, 0.38)" : "rgba(250, 204, 21, 0.24)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = inZone ? "#22c55e" : "#facc15";
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(starX, starY);
+    ctx.font = "32px sans-serif";
+    ctx.fillText("⭐", -17, 11);
+    ctx.restore();
+  }
+
+  // ลูกบอลแทนตำแหน่งลำตัวของผู้ใช้
   ctx.beginPath();
   ctx.arc(ax, ay, 14, 0, Math.PI * 2);
   ctx.fillStyle = inZone ? "#22c55e" : "#2dd4bf";
@@ -1302,6 +1418,7 @@ function renderAR(l, r, ext, flx, inZone) {
 async function finishGame(completed) {
   playing = false;
   paused = false;
+  stepTransitionSec = 0;
   clearInterval(gamePoll); clearInterval(clockPoll);
 
   const btn = document.getElementById("btnStart");
