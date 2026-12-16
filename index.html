@@ -123,7 +123,7 @@
     box-shadow: 0 6px 16px rgba(15, 118, 110, 0.08);
   }
   .utility-box input {
-    width: 128px;
+    width: 118px;
     padding: 5px 8px;
     border-radius: 10px;
     border: 1.5px solid #7dd3fc;
@@ -136,15 +136,25 @@
     background: #e2e8f0;
     color: #1e293b;
     border: none;
-    padding: 7px 11px;
+    padding: 7px 10px;
     border-radius: 12px;
     font-weight: 800;
     font-size: 11.5px;
     cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .mini-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
   .mini-btn.active {
     background: linear-gradient(135deg, var(--teal-bright), var(--teal-main));
     color: #fff;
+  }
+  .mini-btn.calib-btn {
+    background: #ccfbf1;
+    color: #0f766e;
+    border: 1.5px solid #5eead4;
   }
 
   .alert-2hr {
@@ -577,6 +587,19 @@
   }
   .modal-stat-num { font-size: 24px; font-weight: 900; }
   .modal-stat-lbl { font-size: 12px; font-weight: 700; color: #64748b; }
+  .modal-posture-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+  }
   .modal-save {
     background: #f0fdfa;
     border: 1.5px solid #99f6e4;
@@ -642,6 +665,8 @@
       <span>🌐 IP:</span>
       <input id="espIp" type="text" value="10.11.70.130">
       <button id="btnCam" class="mini-btn" onclick="toggleCamera()">📷 กล้อง AR</button>
+      <button id="btnCalib" class="mini-btn calib-btn" onclick="recalibratePosture()">🎯 รีเซ็ตท่าเริ่มต้น</button>
+      <span id="calibStatusText" style="width:100%;font-size:11px;color:#0f766e;display:none;"></span>
       <span id="reasonText" style="width:100%;font-size:11px;color:#be123c;"></span>
     </div>
 
@@ -783,6 +808,10 @@
             <div id="modalStars" class="modal-stat-num">0/5</div>
             <div class="modal-stat-lbl">⭐ Stars</div>
           </div>
+        </div>
+        <div class="modal-posture-box">
+          <span>⚠️ เข้าโซนเตือน: <strong id="modalWatchCount">0</strong> ครั้ง</span>
+          <span>🔄 เปลี่ยนอิริยาบถ: <strong id="modalShiftsCount">0</strong> ครั้ง</span>
         </div>
         <div id="modalSaveText" class="modal-save">บันทึกคะแนนเรียบร้อยแล้ว</div>
         <button class="benefit-trigger-btn" onclick="showBenefitsInsideModal()">
@@ -937,11 +966,12 @@ const steps = [
 ];
 
 let camStream = null, camOn = false;
-let countingDown = false;
+let countingDown = false, isCalibrating = false;
 let playing = false, paused = false;
 let stepIdx = 0, timeLeft = 60, holdSec = 0, score = 0, lastTs = 0;
 let stepTransitionSec = 0;
 let dPitch = 0, dRoll = 0, signP = -1, signR = -1, sitMin = 0;
+let watchCount = 0, shiftsCount = 0;
 let espConnected = false, mpuReady = false, lastSensorMs = 0;
 let gamePoll = null, clockPoll = null, idlePoll = null, countdownTimer = null;
 let particles = [];
@@ -1021,6 +1051,52 @@ async function setAlertMode(mode) {
   try {
     await fetch(`${getBaseUrl()}/api/alert/mode?mode=${mode}`, { cache: "no-store" });
   } catch (e) {}
+}
+
+function updateModalPostureSummary() {
+  document.getElementById("modalWatchCount").innerText = watchCount;
+  document.getElementById("modalShiftsCount").innerText = shiftsCount;
+}
+
+async function recalibratePosture() {
+  if (isCalibrating || playing || countingDown) return;
+  const btn = document.getElementById("btnCalib");
+  const statusEl = document.getElementById("calibStatusText");
+
+  isCalibrating = true;
+  btn.disabled = true;
+  btn.innerText = "⏳ กำลังคาลิเบรต (3วิ)...";
+  statusEl.style.display = "block";
+  statusEl.style.color = "#0369a1";
+  statusEl.innerText = "กรุณานั่งหรือยืนในท่าตัวตรงมาตรฐานนิ่ง ๆ 3 วินาที...";
+
+  try {
+    const res = await fetch(`${getBaseUrl()}/api/calibrate`, { cache: "no-store" });
+    const data = await res.json();
+    if (data && data.ok) {
+      dPitch = 0;
+      dRoll = 0;
+      watchCount = 0;
+      document.getElementById("pitchVal").innerText = "0.0°";
+      document.getElementById("rollVal").innerText = "0.0°";
+      updateModalPostureSummary();
+      updateLiveCardMotion();
+      statusEl.style.color = "#059669";
+      statusEl.innerText = `✓ รีเซ็ตท่าเริ่มต้นสำเร็จแล้ว (Pitch: ${Number(data.refPitch).toFixed(1)}°, Roll: ${Number(data.refRoll).toFixed(1)}°)`;
+    } else {
+      throw new Error("Calibrate failed");
+    }
+  } catch (e) {
+    statusEl.style.color = "#be123c";
+    statusEl.innerText = "⚠️ รีเซ็ตท่าเริ่มต้นไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ ESP32";
+  } finally {
+    isCalibrating = false;
+    btn.disabled = false;
+    btn.innerText = "🎯 รีเซ็ตท่าเริ่มต้น";
+    setTimeout(() => {
+      if (!isCalibrating) statusEl.style.display = "none";
+    }, 4500);
+  }
 }
 
 function formatClock(sec) {
@@ -1119,7 +1195,6 @@ function renderCountdownStep(label, subText, isGo = false) {
   numEl.innerText = label;
   subEl.innerText = subText;
 
-  // รีเซ็ตแอนิเมชันให้เด้งทุกตัวเลข
   numEl.style.animation = "none";
   void numEl.offsetWidth;
   numEl.style.animation = "countPop 0.65s cubic-bezier(0.22, 1, 0.36, 1)";
@@ -1143,6 +1218,8 @@ function beginActiveGameSession() {
   lastTs = performance.now();
   particles = [];
 
+  document.getElementById("btnCalib").disabled = true;
+
   const btn = document.getElementById("btnStart");
   btn.innerText = "⏸ PAUSE GAME";
   btn.classList.add("playing");
@@ -1165,13 +1242,14 @@ function beginActiveGameSession() {
 }
 
 function startGameNow() {
-  if (countingDown) return;
+  if (countingDown || isCalibrating) return;
   closeModal();
   document.getElementById("alert2Hr").classList.remove("show");
 
   countingDown = true;
   playing = false;
   paused = false;
+  document.getElementById("btnCalib").disabled = true;
   clearInterval(gamePoll);
   clearInterval(clockPoll);
 
@@ -1186,23 +1264,19 @@ function startGameNow() {
 
   fetch(`${getBaseUrl()}/api/game/mode?active=1`).catch(() => {});
 
-  // 3
   renderCountdownStep("3", "เตรียมนั่งตัวตรง...");
   triggerBuzzerCue();
 
-  // 2
   countdownTimer = setTimeout(() => {
     if (!countingDown) return;
     renderCountdownStep("2", "ดูท่าตัวอย่างด้านซ้าย...");
     triggerBuzzerCue();
 
-    // 1
     countdownTimer = setTimeout(() => {
       if (!countingDown) return;
       renderCountdownStep("1", "พร้อมแล้ว...");
       triggerBuzzerCue();
 
-      // GO!
       countdownTimer = setTimeout(() => {
         if (!countingDown) return;
         renderCountdownStep("GO!", "เริ่มยืดเส้นกันเลย!", true);
@@ -1219,7 +1293,7 @@ function startGameNow() {
 }
 
 function handleMainAction() {
-  if (countingDown) return;
+  if (countingDown || isCalibrating) return;
   if (!playing) {
     startGameNow();
   } else {
@@ -1236,6 +1310,7 @@ function exitGame() {
   playing = false;
   paused = false;
   stepTransitionSec = 0;
+  document.getElementById("btnCalib").disabled = false;
   clearInterval(gamePoll); clearInterval(clockPoll);
   const btn = document.getElementById("btnStart");
   btn.innerText = "▶ START GAME";
@@ -1310,6 +1385,7 @@ function updateSystemStatusUI() {
 }
 
 async function pollESP(isGameLoop) {
+  if (isCalibrating) return;
   try {
     const res = await fetch(`${getBaseUrl()}/api/game/state`, { cache: "no-store" });
     const j = await res.json();
@@ -1318,6 +1394,9 @@ async function pollESP(isGameLoop) {
     if (typeof j.alertMode === "number" && j.alertMode >= 0 && j.alertMode <= 3) {
       syncAlertModeButtons(j.alertMode);
     }
+
+    if (typeof j.watchCount === "number") watchCount = j.watchCount;
+    if (typeof j.shifts === "number") shiftsCount = j.shifts;
 
     const hasValidAngles = (typeof j.dp === "number" && !Number.isNaN(j.dp) && typeof j.dr === "number" && !Number.isNaN(j.dr));
     if (hasValidAngles) {
@@ -1534,6 +1613,7 @@ async function finishGame(completed) {
   playing = false;
   paused = false;
   stepTransitionSec = 0;
+  document.getElementById("btnCalib").disabled = false;
   clearInterval(gamePoll); clearInterval(clockPoll);
 
   const btn = document.getElementById("btnStart");
@@ -1542,6 +1622,7 @@ async function finishGame(completed) {
   updateSystemStatusUI();
 
   backToSummaryInModal();
+  updateModalPostureSummary();
 
   const modal = document.getElementById("resultModal");
   const card = document.getElementById("modalCard");
@@ -1572,7 +1653,11 @@ async function finishGame(completed) {
   modal.classList.add("show");
 
   try {
-    await fetch(`${getBaseUrl()}/api/game/finish?score=${score}&stars=${stepIdx}`);
+    const res = await fetch(`${getBaseUrl()}/api/game/finish?score=${score}&stars=${stepIdx}`);
+    const j = await res.json();
+    if (j && typeof j.watchCount === "number") watchCount = j.watchCount;
+    if (j && typeof j.shifts === "number") shiftsCount = j.shifts;
+    updateModalPostureSummary();
     saveText.innerText = `✓ Progress saved to Google Sheets (${score} แต้ม)`;
     document.getElementById("sheetsStatus").innerText = `Progress saved to Google Sheets (${score} pts)`;
   } catch (e) {
@@ -1584,7 +1669,7 @@ updateSystemStatusUI();
 renderAR(0, 0, 0, 0, false);
 pollESP(false);
 idlePoll = setInterval(() => {
-  if (!playing && !countingDown) pollESP(false);
+  if (!playing && !countingDown && !isCalibrating) pollESP(false);
 }, 2000);
 </script>
 </body>
