@@ -290,6 +290,48 @@
     text-align: center;
     line-height: 1.15;
   }
+  .countdown-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(3px);
+    pointer-events: none;
+  }
+  .countdown-overlay.show {
+    display: flex;
+  }
+  .countdown-num {
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1;
+    color: #fef08a;
+    text-shadow: 0 6px 24px rgba(15, 118, 110, 0.85), 0 0 20px rgba(250, 204, 21, 0.65);
+    animation: countPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .countdown-num.go {
+    color: #4ade80;
+    font-size: 62px;
+  }
+  .countdown-sub {
+    margin-top: 8px;
+    background: rgba(15, 118, 110, 0.92);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 99px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  @keyframes countPop {
+    0% { transform: scale(0.45); opacity: 0.2; }
+    65% { transform: scale(1.16); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
   video#cam {
     position: absolute;
     inset: 0;
@@ -646,6 +688,10 @@
 
     <div class="ar-stage">
       <div class="ar-tag">📷 AR CAMERA</div>
+      <div id="countdownOverlay" class="countdown-overlay">
+        <div id="countdownNum" class="countdown-num">3</div>
+        <div id="countdownSub" class="countdown-sub">เตรียมตัวนั่งตรงและยืดเส้น...</div>
+      </div>
       <div class="pose-guide">
         <span id="poseDemoTag" class="pose-demo-tag">ตัวอย่างท่า</span>
         <div id="guideArrow" style="font-size:15px;font-weight:900;line-height:1;color:#5eead4;">↑</div>
@@ -844,7 +890,6 @@ function drawSeasonLoop() {
 initSeasonParticles();
 drawSeasonLoop();
 
-// ตำแหน่งฐานของลูกบอลควบคุม (กึ่งกลางพื้นที่ด้านขวาของกล่องสาธิต)
 const BASE_BALL_X = 275;
 const BASE_BALL_Y = 155;
 
@@ -892,19 +937,19 @@ const steps = [
 ];
 
 let camStream = null, camOn = false;
+let countingDown = false;
 let playing = false, paused = false;
 let stepIdx = 0, timeLeft = 60, holdSec = 0, score = 0, lastTs = 0;
-let stepTransitionSec = 0; // หน่วง 0.8 วิ หลังเก็บดาวได้ เพื่อให้เห็นดาวดวงถัดไปโผล่ชัดๆ
+let stepTransitionSec = 0;
 let dPitch = 0, dRoll = 0, signP = -1, signR = -1, sitMin = 0;
 let espConnected = false, mpuReady = false, lastSensorMs = 0;
-let gamePoll = null, clockPoll = null, idlePoll = null;
+let gamePoll = null, clockPoll = null, idlePoll = null, countdownTimer = null;
 let particles = [];
 
 const videoEl = document.getElementById("cam");
 const canvas = document.getElementById("arCanvas");
 const ctx = canvas.getContext("2d");
 
-// ลูปแอนิเมชันสาธิตท่าทางตลอดเวลา (ทั้งก่อนเริ่มเกมและระหว่างเล่นเกม)
 function animatePoseGuideLoop() {
   const now = performance.now();
   const demoTag = document.getElementById("poseDemoTag");
@@ -918,7 +963,6 @@ function animatePoseGuideLoop() {
   let wave = 0;
 
   if (!playing) {
-    // ก่อนเริ่มเกม: วนสาธิตให้ดูครบทุกท่า (ท่าละ 2.2 วินาที) เพื่อให้ผู้ใช้เห็นวิธีเล่นล่วงหน้า
     const demoSteps = [
       { axis: "extend",  arrow: "↑", label: "1. เอนหลัง" },
       { axis: "left",    arrow: "←", label: "2. เอียงซ้าย" },
@@ -927,8 +971,8 @@ function animatePoseGuideLoop() {
       { axis: "neutral", arrow: "◎", label: "5. นั่งตัวตรง" }
     ];
     const slot = Math.floor(now / 2200) % demoSteps.length;
-    const phase = (now % 2200) / 2200; // 0 -> 1
-    wave = Math.sin(phase * Math.PI); // ขยับออกไปสุดท่าแล้วกลับมาตรงอย่างนุ่มนวล
+    const phase = (now % 2200) / 2200;
+    wave = Math.sin(phase * Math.PI);
 
     const cur = demoSteps[slot];
     activeAxis = cur.axis;
@@ -936,7 +980,6 @@ function animatePoseGuideLoop() {
     arrowEl.innerText = cur.arrow;
     textEl.innerText = cur.label;
   } else {
-    // ระหว่างเล่นเกม: ขยับสาธิตท่าของภารกิจปัจจุบันให้ทำตามได้ทันที
     const st = steps[Math.min(stepIdx, steps.length - 1)];
     const phase = (now % 1600) / 1600;
     wave = Math.sin(phase * Math.PI);
@@ -1062,10 +1105,34 @@ function closeModalAndRestart() {
   startGameNow();
 }
 
-function startGameNow() {
-  closeModal();
-  document.getElementById("alert2Hr").classList.remove("show");
+function triggerBuzzerCue() {
+  fetch(`${getBaseUrl()}/api/game/beep`, { cache: "no-store" }).catch(() => {});
+}
 
+function renderCountdownStep(label, subText, isGo = false) {
+  const overlay = document.getElementById("countdownOverlay");
+  const numEl = document.getElementById("countdownNum");
+  const subEl = document.getElementById("countdownSub");
+
+  overlay.classList.add("show");
+  numEl.className = isGo ? "countdown-num go" : "countdown-num";
+  numEl.innerText = label;
+  subEl.innerText = subText;
+
+  // รีเซ็ตแอนิเมชันให้เด้งทุกตัวเลข
+  numEl.style.animation = "none";
+  void numEl.offsetWidth;
+  numEl.style.animation = "countPop 0.65s cubic-bezier(0.22, 1, 0.36, 1)";
+}
+
+function hideCountdownOverlay() {
+  clearTimeout(countdownTimer);
+  countdownTimer = null;
+  countingDown = false;
+  document.getElementById("countdownOverlay").classList.remove("show");
+}
+
+function beginActiveGameSession() {
   playing = true;
   paused = false;
   stepIdx = 0;
@@ -1087,7 +1154,6 @@ function startGameNow() {
   document.getElementById("warn").innerText = "";
   applyMissionHeader(steps[0], true);
 
-  fetch(`${getBaseUrl()}/api/game/mode?active=1`).catch(() => {});
   clearInterval(gamePoll); clearInterval(clockPoll);
   gamePoll = setInterval(() => pollESP(true), 150);
   clockPoll = setInterval(() => {
@@ -1098,7 +1164,62 @@ function startGameNow() {
   }, 1000);
 }
 
+function startGameNow() {
+  if (countingDown) return;
+  closeModal();
+  document.getElementById("alert2Hr").classList.remove("show");
+
+  countingDown = true;
+  playing = false;
+  paused = false;
+  clearInterval(gamePoll);
+  clearInterval(clockPoll);
+
+  const btn = document.getElementById("btnStart");
+  btn.innerText = "⏳ 3... 2... 1...";
+  btn.classList.add("playing");
+
+  document.getElementById("missionBadge").className = "mission-badge active";
+  document.getElementById("missionBadge").innerText = "GET READY";
+  document.getElementById("mission").innerText = "เตรียมตัวเริ่มภารกิจ...";
+  document.getElementById("missionSub").innerHTML = `ฟังเสียงบัซเซอร์แล้วเตรียมยืดเส้น • นั่งสะสม: <span id="sitMinText">${sitMin}</span> นาที`;
+
+  fetch(`${getBaseUrl()}/api/game/mode?active=1`).catch(() => {});
+
+  // 3
+  renderCountdownStep("3", "เตรียมนั่งตัวตรง...");
+  triggerBuzzerCue();
+
+  // 2
+  countdownTimer = setTimeout(() => {
+    if (!countingDown) return;
+    renderCountdownStep("2", "ดูท่าตัวอย่างด้านซ้าย...");
+    triggerBuzzerCue();
+
+    // 1
+    countdownTimer = setTimeout(() => {
+      if (!countingDown) return;
+      renderCountdownStep("1", "พร้อมแล้ว...");
+      triggerBuzzerCue();
+
+      // GO!
+      countdownTimer = setTimeout(() => {
+        if (!countingDown) return;
+        renderCountdownStep("GO!", "เริ่มยืดเส้นกันเลย!", true);
+        triggerBuzzerCue();
+
+        countdownTimer = setTimeout(() => {
+          if (!countingDown) return;
+          hideCountdownOverlay();
+          beginActiveGameSession();
+        }, 450);
+      }, 850);
+    }, 850);
+  }, 850);
+}
+
 function handleMainAction() {
+  if (countingDown) return;
   if (!playing) {
     startGameNow();
   } else {
@@ -1111,6 +1232,7 @@ function handleMainAction() {
 }
 
 function exitGame() {
+  hideCountdownOverlay();
   playing = false;
   paused = false;
   stepTransitionSec = 0;
@@ -1151,25 +1273,25 @@ function updateSystemStatusUI() {
 
   if (!espConnected) {
     reasonEl.innerText = `สาเหตุ: เชื่อมต่อ ${getBaseUrl()} ไม่ได้ (ตรวจ Wi-Fi และเลข IP)`;
-    if (!playing) {
+    if (!playing && !countingDown) {
       pill.className = "detect-pill waiting";
       pill.innerText = "ESP32 offline";
     }
   } else if (!freshSensor) {
     reasonEl.innerText = "สาเหตุ: เชื่อมต่อ ESP32 ได้แล้ว แต่ยังอ่านค่ามุมจาก MPU6050 ไม่ได้ (MPU6050 waiting)";
-    if (!playing) {
+    if (!playing && !countingDown) {
       pill.className = "detect-pill waiting";
       pill.innerText = "MPU6050 waiting";
     }
   } else {
     reasonEl.innerText = "";
-    if (!playing) {
+    if (!playing && !countingDown) {
       pill.className = "detect-pill";
       pill.innerText = "✓ Sensor ready";
     }
   }
 
-  if (!playing) {
+  if (!playing && !countingDown) {
     const badge = document.getElementById("missionBadge");
     if (allReady) {
       badge.className = "mission-badge ready";
@@ -1216,7 +1338,7 @@ async function pollESP(isGameLoop) {
     updateLiveCardMotion();
 
     const banner = document.getElementById("alert2Hr");
-    if (j.sit2h === 1 && !playing) {
+    if (j.sit2h === 1 && !playing && !countingDown) {
       document.getElementById("sitDesc").innerText = `นั่งต่อเนื่องครบ ${sitMin} นาทีแล้ว! ลุกยืดเส้นยืดสายกับเกม AR 1 นาทีกันน้า`;
       banner.classList.add("show");
     } else if (j.sit2h === 0) {
@@ -1252,7 +1374,6 @@ function stepGame() {
   const leftVal   = dRoll * signR;
   const rightVal  = -leftVal;
 
-  // ช่วงพักสั้น 0.8 วินาที หลังเก็บดาวได้ เพื่อให้เห็นการเปลี่ยนไปยังดาวดวงถัดไปชัดเจน
   if (stepTransitionSec > 0) {
     stepTransitionSec = Math.max(0, stepTransitionSec - dt);
     document.getElementById("zoneHint").innerText = "✨ เยี่ยมมาก! เตรียมท่าถัดไป...";
@@ -1311,14 +1432,13 @@ function stepGame() {
       score += 20;
       document.getElementById("stars").innerText = `${stepIdx} / 5`;
       document.getElementById("score").innerText = score;
-      fetch(`${getBaseUrl()}/api/game/beep`).catch(() => {});
+      triggerBuzzerCue();
       if (stepIdx >= steps.length) {
         score += Math.max(0, timeLeft);
         document.getElementById("score").innerText = score;
         finishGame(true);
         return;
       }
-      // หน่วงจังหวะสั้นๆ ก่อนเริ่มนับท่าถัดไป เพื่อไม่ให้ดาวโผล่ทับตอนกำลังเอียงค้าง
       stepTransitionSec = 0.8;
     }
   } else {
@@ -1348,26 +1468,21 @@ function renderAR(l, r, ext, flx, inZone) {
     ctx.fillText("กด 'กล้อง AR' เพื่อเปิดกล้องจริง หรือเอียงตัวพาลูกบอลไปหาดาว", 118, canvas.height - 26);
   }
 
-  // ลูกบอลของผู้ใช้ขยับตามการเอียงของตัวจริง (ซ้าย/ขวา/เอนหลังขึ้น/ก้มลง)
   const moveX = Math.max(-115, Math.min(115, (r - l) * 4.4));
   const moveY = Math.max(-92, Math.min(92, (flx - ext) * 4.2));
   const ax = BASE_BALL_X + moveX;
   const ay = BASE_BALL_Y + moveY;
 
-  // จุดกึ่งกลางอ้างอิง (ตำแหน่งนั่งตัวตรง)
   ctx.beginPath();
   ctx.arc(BASE_BALL_X, BASE_BALL_Y, 6, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
   ctx.fill();
 
-  // แสดงดาวเป้าหมายเฉพาะตอนกำลังเล่นเกม และไม่ได้อยู่ในช่วงพักเปลี่ยนด่าน
   if (playing && stepTransitionSec <= 0) {
     const st = steps[Math.min(stepIdx, steps.length - 1)];
-    // ตรึงตำแหน่งดาวให้อยู่กับที่ตามเป้าหมาย (มีแค่ลอยขึ้นลงเบาๆ ในจุดเดิม ไม่วิ่งตามตัวผู้เล่น)
     const starX = st.sx;
     const starY = st.sy + Math.sin(performance.now() / 220) * 3.5;
 
-    // เส้นประนำสายตาจากลูกบอลของผู้ใช้ชี้ตรงไปหาดาวเป้าหมาย
     ctx.save();
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
@@ -1395,7 +1510,6 @@ function renderAR(l, r, ext, flx, inZone) {
     ctx.restore();
   }
 
-  // ลูกบอลแทนตำแหน่งลำตัวของผู้ใช้
   ctx.beginPath();
   ctx.arc(ax, ay, 14, 0, Math.PI * 2);
   ctx.fillStyle = inZone ? "#22c55e" : "#2dd4bf";
@@ -1416,6 +1530,7 @@ function renderAR(l, r, ext, flx, inZone) {
 }
 
 async function finishGame(completed) {
+  hideCountdownOverlay();
   playing = false;
   paused = false;
   stepTransitionSec = 0;
@@ -1469,7 +1584,7 @@ updateSystemStatusUI();
 renderAR(0, 0, 0, 0, false);
 pollESP(false);
 idlePoll = setInterval(() => {
-  if (!playing) pollESP(false);
+  if (!playing && !countingDown) pollESP(false);
 }, 2000);
 </script>
 </body>
