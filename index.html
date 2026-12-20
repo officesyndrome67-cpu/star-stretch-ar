@@ -587,19 +587,6 @@
   }
   .modal-stat-num { font-size: 24px; font-weight: 900; }
   .modal-stat-lbl { font-size: 12px; font-weight: 700; color: #64748b; }
-  .modal-posture-box {
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-    font-size: 12px;
-    font-weight: 800;
-    color: #334155;
-    display: flex;
-    justify-content: space-around;
-    gap: 8px;
-  }
   .modal-save {
     background: #f0fdfa;
     border: 1.5px solid #99f6e4;
@@ -809,9 +796,8 @@
             <div class="modal-stat-lbl">⭐ Stars</div>
           </div>
         </div>
-        <div class="modal-posture-box">
-          <span>⚠️ เข้าโซนเตือน: <strong id="modalWatchCount">0</strong> ครั้ง</span>
-          <span>🔄 เปลี่ยนอิริยาบถ: <strong id="modalShiftsCount">0</strong> ครั้ง</span>
+        <div id="modalExtraSummary" style="font-size:12px;font-weight:800;color:#475569;margin-bottom:8px;">
+          ⚠️ เข้าโซนเตือนสะสม: <span id="modalWatchCount">0</span> ครั้ง • 🔄 เปลี่ยนอิริยาบถ: <span id="modalShiftsCount">0</span> ครั้ง
         </div>
         <div id="modalSaveText" class="modal-save">บันทึกคะแนนเรียบร้อยแล้ว</div>
         <button class="benefit-trigger-btn" onclick="showBenefitsInsideModal()">
@@ -1397,6 +1383,7 @@ async function pollESP(isGameLoop) {
 
     if (typeof j.watchCount === "number") watchCount = j.watchCount;
     if (typeof j.shifts === "number") shiftsCount = j.shifts;
+    updateModalPostureSummary();
 
     const hasValidAngles = (typeof j.dp === "number" && !Number.isNaN(j.dp) && typeof j.dr === "number" && !Number.isNaN(j.dr));
     if (hasValidAngles) {
